@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeatGuard Live Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a municipal heat-risk console, calm and exact
+   IDEA a thermal-camera plate of a Riyadh district, read like a control-room screen
+   PICTURE the district grid coloured by live WBGT, workers as dots coloured by predicted risk
+   COLOUR sand ground, ink, heat ramp amber->deep red for WBGT, cool teal for shade/safe, one alert red
+   TYPE Archivo 700/800 display + Inter text
+   LAYOUT laptop: title + controls strip, map 60% left, worker trace + KPIs right; phone: title, map, KPIs, controls */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e6,#17130e);--panel:light-dark(#fffaf1,#211b14);--ink:light-dark(#1f1a14,#f3ebdf);--mute:light-dark(#6d6253,#b5a993);--rule:light-dark(#e3d7c3,#3a3126);--teal:light-dark(#0f7c80,#46c2c6);--alert:#d7263d;--amber:#f2a600}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,32px) max(3vw,16px)}
+h1{font:800 clamp(28px,3.6vw,44px)/1.05 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0;max-width:72ch}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.clock{font:700 clamp(30px,4vw,52px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.clock small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+select,button,input[type=range]{font:500 15px Inter,sans-serif;color:var(--ink)}
+select{min-height:40px;padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+button{min-height:40px;padding:6px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input[type=range]{width:140px;accent-color:var(--alert)}
+.val{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.presets button{min-height:36px;padding:4px 12px;font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.card h2{font:700 17px/1.25 Archivo,sans-serif;margin:0 0 8px}
+.mapwrap{position:relative;aspect-ratio:16/10.2;width:100%;max-height:86vh}
+.mapwrap canvas{border-radius:10px}
+#tip{position:absolute;z-index:2;max-width:250px;background:#16191d;color:#f3ebdf;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:8px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.legend svg{vertical-align:-3px;margin-right:4px}
+.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:8px;cursor:crosshair}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--mute);margin-top:10px}
+.ramp{width:160px;height:10px;border-radius:5px;background:linear-gradient(90deg,#fde7c0,#f9b45c,#ef6c2f,#c62f2a,#7d1622)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border-top:1px solid var(--rule);padding-top:8px}
+.kpi b{display:block;font:700 26px/1.1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+.fig{position:relative;height:300px}.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.who{font-size:14px;color:var(--mute);margin:0 0 6px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.how div{border-top:3px solid var(--rule);padding-top:8px;font-size:14px}
+.how b{display:block;font:700 15px Archivo,sans-serif;margin-bottom:2px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.main>*{grid-column:1!important;grid-row:auto!important}.fig{height:300px}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.band:first-of-type{display:flex;flex-direction:column}.band:first-of-type>.main{order:2}.band:first-of-type>.ctrl{order:3}.band:first-of-type>.presets{order:4}.top{grid-template-columns:minmax(0,1fr)}.clock{text-align:left}.how{grid-template-columns:minmax(0,1fr)}input[type=range]{width:110px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>HeatGuard live simulator</h1>
+      <p class="sub">A district in Riyadh, driven by real hourly weather for summer 2025 (ERA5 via Open-Meteo). Street nodes compute WBGT every minute; each worker's wearable feeds the edge model, which predicts high strain (PSI ≥ 7) 20 minutes ahead and decides how often the wearable reports.</p>
+    </div>
+    <div class="clock" id="clock">06:00<small id="dateLbl">–</small></div>
+  </div>
+  <div class="ctrl" role="group" aria-label="Simulation controls">
+    <button id="play">Play</button>
+    <button id="reset" class="ghost">Reset day</button>
+    <label>Day (2025)<select id="day"></select></label>
+    <label>Speed<select id="speed"><option value="1">1 min / tick</option><option value="3" selected>3 min / tick</option><option value="6">6 min / tick</option></select></label>
+    <label>Wearable reporting<select id="policy"><option value="adaptive" selected>Risk-adaptive</option><option value="1">Fixed 1 min</option><option value="5">Fixed 5 min</option><option value="10">Fixed 10 min</option></select></label>
+    <label>Workers <span class="val" id="nwV">24</span><input type="range" id="nw" min="6" max="40" step="2" value="24"></label>
+    <label>Unacclimatized <span class="val" id="unV">30%</span><input type="range" id="un" min="0" max="100" step="10" value="30"></label>
+    <label>Action on alert<select id="act"><option value="none">Alert only</option><option value="iso">ISO rule → 15-min break</option><option value="hg" selected>HeatGuard → 15-min break</option></select></label>
+    <label>Midday ban<select id="ban"><option value="12-15" selected>MHRSD 12:00–15:00</option><option value="11-16">Stricter 11:00–16:00</option></select></label>
+    <label>View<select id="view"><option value="scene" selected>Worksite</option><option value="thermal">Worksite + thermal overlay</option><option value="flat">Flat heat map</option></select></label>
+    <label>Network<select id="net"><option value="1" selected>Show links</option><option value="0">Hide</option></select></label>
+    <label>Alert threshold <span class="val" id="thV"></span><input type="range" id="th" min="0.01" max="0.5" step="0.005"></label>
+  </div>
+
+  <div class="presets" role="group" aria-label="Scenario presets"><span>Scenarios:</span>
+    <button class="ghost" data-p="typ">Typical day</button><button class="ghost" data-p="hot">Hottest day</button>
+    <button class="ghost" data-p="hot70">Hottest, 70% unacclimatized</button><button class="ghost" data-p="none">Hottest, no action</button><button class="ghost" data-p="strict">Hottest, stricter ban</button></div>
+  <div class="main" style="align-items:start">
+    <div class="card" style="grid-column:1 / -1">
+      <h2 id="mapTitle">Riyadh worksite: sensors, network and workers in real time</h2>
+      <div class="mapwrap"><canvas id="map" aria-label="Illustrated Riyadh worksite with sensors, gateway, edge node and workers"></canvas><div id="tip" hidden></div></div>
+      <div class="legend">
+        <span><svg width="14" height="18"><line x1="7" y1="18" x2="7" y2="2" stroke="#5b6168" stroke-width="2"/><circle cx="10" cy="9" r="3" fill="#111"/></svg>smart pole (street node)</span>
+        <span><svg width="14" height="18"><path d="M3 18 L7 2 L11 18" fill="none" stroke="#7a828b" stroke-width="1.5"/></svg>LoRaWAN gateway</span>
+        <span><svg width="14" height="14"><rect x="2" y="2" width="10" height="11" fill="#5d7a73"/></svg>edge node</span>
+        <span><svg width="14" height="16"><rect x="4" y="6" width="6" height="7" fill="#f47230"/><circle cx="7" cy="4" r="3" fill="#fff" stroke="#999"/></svg>worker (yellow hat = unacclimatized)</span>
+        <span><i class="dot" style="background:#16b3a2"></i><i class="dot" style="background:#f2a600"></i><i class="dot" style="background:#d7263d"></i>wristband: low · rising · alert</span>
+        <span>teal canopy = water and shade station · blue dots = wearable packets · hover anything for live data</span>
+      </div>
+    </div>
+      <div class="card" style="grid-column:1;grid-row:2">
+        <h2>District so far today</h2>
+        <div class="kpis">
+          <div class="kpi"><b id="kStrain">0</b><span>worker-minutes in high strain</span></div>
+          <div class="kpi"><b id="kCaught">–</b><span>strain onsets warned ≥ 5 min ahead: HeatGuard</span></div>
+          <div class="kpi"><b id="kCaughtI">–</b><span>strain onsets warned ≥ 5 min ahead: ISO rule</span></div>
+          <div class="kpi"><b id="kHG">0</b><span>HeatGuard alert episodes (false)</span></div>
+          <div class="kpi"><b id="kISO">0</b><span>ISO 7243 rule alert episodes (false)</span></div>
+          <div class="kpi"><b id="kRep">0</b><span>wearable reports per worker-hour</span></div>
+          <div class="kpi"><b id="kEms">0</b><span>EMS escalations (PSI ≥ 8.5)</span></div>
+          <div class="kpi"><b id="kWork">0</b><span>productive work-hours (breaks taken)</span></div>
+          <div class="kpi"><b id="kBytes">0</b><span>bytes sent to city vs raw streaming</span></div>
+        </div>
+      </div>
+
+    <div style="display:grid;gap:18px;align-content:start;grid-row:2;grid-column:2">
+      <div class="card">
+        <h2>Selected worker</h2>
+        <p class="who" id="who">–</p>
+        <div class="fig"><canvas id="trace"></canvas></div>
+        <p class="note">Core temperature: true (solid) vs Kalman estimate from heart rate (dashed). Bars: predicted 20-min risk; grey line: alert threshold.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="band" style="padding-top:0">
+  <div class="card">
+    <h2>How the simulator works</h2>
+    <div class="how">
+      <div><b>1 · Weather → WBGT</b>Real hourly Riyadh temperature, humidity, solar radiation and wind, interpolated to minutes. Each block type (open asphalt, street canyon, shaded arcade) gets its own sun exposure, so WBGT differs by location (Stull wet bulb, ISO 7726 globe balance).</div>
+      <div><b>2 · Workers</b>Shifts 06:00–12:00 and 15:00–18:00 (midday ban). Work blocks of light, moderate or heavy tasks at random sites, rests in shade. Core temperature and heart rate follow workload and site WBGT; unacclimatized workers heat up faster.</div>
+      <div><b>3 · Edge model</b>On each wearable report the edge runs a Kalman filter for core temperature and the trained gradient-boosted model (exported from the paper's Python code) on 12 features, giving a 20-min-ahead risk.</div>
+      <div><b>4 · Adaptive reporting</b>Risk ≥ 0.30 → report every minute; ≥ 0.08 → every 3 min; else every 10 min, plus an immediate report if heart rate jumps 12 bpm. Only alerts and 15-min summaries leave the edge.</div>
+    </div>
+    <p class="note">The ISO 7243 rule fires whenever site WBGT exceeds its workload limit; the paper compares both methods at equal recall. Simulated workers, real weather. Physiology is a simplified model for demonstration and evaluation; it is not a substitute for field measurement.</p>
+  </div>
+</div>
+<script>
+{
+const WX = /*WEATHER*/null;
+const MODEL = /*MODEL*/null;
+const COLS = 14, ROWS = 9, M0 = 360, M1 = 1080, N = M1 - M0;
+const SITES = {open:[1.00,1.5,0.8], canyon:[0.50,0.5,0.6], arcade:[0.15,-1.0,0.5]};
+const $ = id => document.getElementById(id);
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+// ---------- district layout: roads (open), building blocks (canyon), arcades (shade)
+const grid = [];
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  let t = 'canyon';
+  if (r % 3 === 0 || c % 4 === 0) t = 'open';
+  if ((r % 3 === 1 && c % 4 === 1) || (r === 4 && c > 5 && c < 9)) t = 'arcade';
+  if (c >= 10 && r >= 6) t = 'open';
+  grid.push({r, c, t, jit: (Math.sin(r * 12.9 + c * 78.2) * 43758.5 % 1) * 0.6 - 0.3});
+}
+const cellsOf = t => grid.filter(g => g.t === t);
+
+// ---------- physics
+const stull = (T, RH) => T * Math.atan(0.151977 * Math.sqrt(RH + 8.313659)) + Math.atan(T + RH) - Math.atan(RH - 1.676331) + 0.00391838 * RH ** 1.5 * Math.atan(0.023101 * RH) - 4.686035;
+function globe(Ta, Tmrt, v) {
+  const f = Tg => (Tg + 273.15) ** 4 + 2.5e8 * Math.max(v, 0.1) ** 0.6 * (Tg - Ta) - (Tmrt + 273.15) ** 4;
+  let a = Ta - 5, b = Tmrt + 5; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (f(a) * f(m) <= 0) b = m; else a = m; } return (a + b) / 2;
+}
+function weatherAt(day, minute) {
+  const h = minute / 60, i = Math.floor(h), fr = h - i, D = WX.days[day];
+  const lin = (arr, off = 0) => { const x = h - off, k = Math.min(23, Math.max(0, Math.floor(x))), k2 = Math.min(23, k + 1), q = Math.min(1, Math.max(0, x - k)); return arr[k] * (1 - q) + arr[k2] * q; };
+  const v10 = lin(D.w);
+  return {Ta: lin(D.t), RH: lin(D.rh), S: Math.max(0, lin(D.s, -0.5)), v: Math.max(0.3, v10 * Math.log(20) / Math.log(100))};
+}
+function wbgtSite(w, type) {
+  const [sun, dT, wf] = SITES[type]; const ta = w.Ta + dT * (w.S / 1000), vv = w.v * wf;
+  const tmrt = ta + 0.022 * w.S * sun + 1.5, tg = globe(ta, tmrt, vv), tw = stull(ta, w.RH);
+  return 0.7 * tw + 0.2 * tg + 0.1 * ta;
+}
+const isoLim = M => 56.7 - 11.5 * Math.log10(M);
+function kfStep(s, z) {
+  const g = 0.022 ** 2, b0 = -7887.1, b1 = 384.4286, b2 = -4.5714, sg = 18.88;
+  const xp = s.x, vp = s.v + g, c = 2 * b2 * xp + b1, k = vp * c / (c * c * vp + sg * sg);
+  s.x = xp + k * (z - (b2 * xp * xp + b1 * xp + b0)); s.v = (1 - k * c) * vp; return s.x;
+}
+function predict(x) {
+  let raw = MODEL.base;
+  for (const t of MODEL.trees) { let n = 0; while (!t.leaf[n]) n = x[t.f[n]] <= t.th[n] ? t.l[n] : t.r[n]; raw += t.v[n]; }
+  return 1 / (1 + Math.exp(-raw));
+}
+
+// ---------- state
+let S = null, playing = false, timer = null;
+function makeWorker(id, unaccl) {
+  const ct0 = 37 + 0.15 * gauss(), hr0 = 72 + 7 * gauss();
+  const sens = Math.min(1.9, Math.max(0.6, (unaccl ? 1.35 : 1.0) + 0.18 * gauss()));
+  const tp = [rnd() + 0.6, rnd() + 0.8, rnd() + 0.6], sp = [rnd() + 0.8, rnd() + 0.6, rnd() + 0.4];
+  const home = cellsOf('arcade')[Math.floor(rnd() * cellsOf('arcade').length)];
+  return {id, ct0, hr0, sens, unaccl, tp, sp, wn: 23 + gauss(), x: ct0, hrl: hr0, M: 105, site: 'arcade', cell: home, px: home.c + 0.5, py: home.r + 0.5,
+    blk: 0, rest: false, brk: 0, lastBrk: -99, breaks: 0, work: 0, kf: {x: 37.1, v: 0}, hist: [], held: null, last: -99, period: 10, risk: 0, alert: false, isoAlert: false,
+    reports: 0, hrs: [], ctTrue: [], ctEst: [], riskH: [], psiH: [], isoH: [], hiOnI: [], expo: 0, rep: 0, hgEp: [], isoEp: [], hi: false, hiOn: []};
+}
+function pick(arr) { const s = arr.reduce((a, b) => a + b, 0); let u = rnd() * s; for (let i = 0; i < arr.length; i++) if ((u -= arr[i]) <= 0) return i; return arr.length - 1; }
+function reset() {
+  seed = 7 + (+$('day').value) * 101;
+  const n = +$('nw').value, un = +$('un').value / 100;
+  S = {t: M0, day: +$('day').value, workers: [], site: {}, sel: 0, stats: {strain: 0, rep: 0, wmin: 0, work: 0, breaks: 0, ems: 0}, packets: [], ems: [], lastRep: 0};
+  for (let i = 0; i < n; i++) S.workers.push(makeWorker(i, rnd() < un));
+  S.workers.sort((a, b) => b.sens - a.sens); S.workers.forEach((w, i) => w.id = i + 1);
+  step(0); drawAll();
+}
+const onShift = m => { const [a, b] = $('ban').value.split('-').map(Number); return (m >= 360 && m < a * 60) || (m >= b * 60 && m < 1080); };
+function step(dt) {
+  for (let k = 0; k < Math.max(dt, 1); k++) {
+    if (dt && S.t >= M1 - 1) { stop(); break; }
+    if (dt) S.t++;
+    const w8 = weatherAt(S.day, S.t), site = {open: wbgtSite(w8, 'open'), canyon: wbgtSite(w8, 'canyon'), arcade: wbgtSite(w8, 'arcade')};
+    S.site = site; S.w = w8;
+    S.repNow = 0; for (const w of S.workers) minute(w, site); S.lastRep = S.repNow;
+  }
+}
+function minute(w, site) {
+  const m = S.t, on = onShift(m);
+  // schedule
+  if (on && w.brk > 0) { w.brk--; w.M = 120; w.site = 'arcade'; }
+  else if (on) {
+    if (w.blk <= 0) {
+      if (!w.rest && w.M > 130) { w.rest = true; w.blk = 8 + Math.floor(rnd() * 12); w.M = 120; w.site = 'arcade'; }
+      else { w.rest = false; w.blk = 30 + Math.floor(rnd() * 31); const ti = pick(w.tp); w.M = [415, 300, 200][ti] + 20 * gauss(); w.site = ['open', 'canyon', 'arcade'][pick(w.sp)]; }
+      const cs = cellsOf(w.site); w.cell = cs[Math.floor(rnd() * cs.length)];
+    }
+    w.blk--;
+  } else { w.M = 105; w.site = 'arcade'; w.blk = 0; w.rest = false; }
+  const wb = site[w.site] + w.cell.jit * 0.3;
+  const heat = Math.max(0, wb - w.wn);
+  const eq = w.ct0 + 0.0026 * (w.M - 105) + w.sens * 0.115 * heat * (w.M / 300);
+  w.x += (eq - w.x) / (eq > w.x ? 22 : 28) + 0.004 * gauss();
+  const hrt = w.hr0 + 0.125 * (w.M - 105) + 31 * (w.x - w.ct0) + 0.02 * (m - M0) * (w.M > 150);
+  w.hrl += (hrt - w.hrl) / 2.5;
+  const hrMeas = w.hrl + 4 * gauss(), tsk = 33 + 0.18 * (S.w.Ta - 33) + 0.35 * (w.x - 37) + SITES[w.site][0] * 0.8 + 0.25 * gauss();
+  const act = Math.max(0, Math.min(1.2, (w.M - 105) / 330 + 0.05 * gauss()));
+  const psi = 5 * (w.x - w.ct0) / (39.5 - w.ct0) + 5 * (w.hrl - w.hr0) / (180 - w.hr0);
+  // reporting decision (wearable)
+  const pol = $('policy').value;
+  let send = w.held === null;
+  if (pol === 'adaptive') send = send || (m - w.last >= w.period) || Math.abs(hrMeas - w.held.hr) >= 12;
+  else send = send || (m - w.last >= +pol);
+  w.justSent = false;
+  if (send) { w.held = {hr: hrMeas, tsk, act}; w.last = m; w.justSent = true; if (on) { w.reports++; S.stats.rep++; S.repNow = (S.repNow || 0) + 1; if (S.packets.length < 120) S.packets.push({w, t0: performance.now() + Math.random() * 300, alert: w.alert}); } }
+  // edge features (held values, causal)
+  const H = w.hist; const hrH = w.held.hr; kfStep(w.kf, hrH);
+  w.expo += Math.max(0, wb - 26) / 60;
+  H.push({wb, hr: hrH, ct: w.kf.x, act: w.held.act});
+  const L = H.length, back = (k, f) => H[Math.max(0, L - 1 - k)][f];
+  const mean = (k, f) => { let s = 0, c = 0; for (let i = Math.max(0, L - k); i < L; i++) { s += H[i][f]; c++; } return s / c; };
+  const hr5 = mean(5, 'hr'), hr5b = (() => { let s = 0, c = 0; for (let i = Math.max(0, L - 15); i < Math.max(1, L - 10); i++) { s += H[i].hr; c++; } return c ? s / c : hr5; })();
+  if (w.hrs.length < 30) w.hrs.push(hrMeas);
+  const hr0e = [...w.hrs].sort((a, b) => a - b)[Math.floor(0.2 * (w.hrs.length - 1))];
+  const lim = isoLim(Math.min(520, Math.max(105, 105 + 330 * w.held.act)));
+  const psiE = 5 * (w.kf.x - 37) / 2.5 + 5 * (hr5 - hr0e) / (180 - hr0e);
+  const x = [wb, wb - back(10, 'wb'), wb - lim, w.expo, hr5, hr5 - hr5b, w.held.tsk, w.kf.x, w.kf.x - back(10, 'ct'), w.held.act, mean(15, 'act'), psiE];
+  w.risk = predict(x);
+  if (pol === 'adaptive') w.period = w.risk >= 0.30 ? 1 : w.risk >= 0.08 ? 3 : 10;
+  const th = +$('th').value;
+  const prevA = w.alert, prevI = w.isoAlert;
+  const working = on && w.M > 130 && w.brk === 0; if (working) { w.work++; S.stats.work++; }
+  w.alert = on && w.risk >= th; w.isoAlert = on && wb - lim > 0;
+  const actn = $('act').value;
+  if (on && w.brk === 0 && w.M > 130 && m - w.lastBrk >= 25 && ((actn === 'hg' && w.alert) || (actn === 'iso' && w.isoAlert))) {
+    w.brk = 15; w.lastBrk = m; w.breaks++; S.stats.breaks++; const cs = cellsOf('arcade'); w.cell = cs[Math.floor(rnd() * cs.length)];
+  }
+  if (on && psi >= 8.5 && !w.emsOn) {
+    w.emsOn = true; S.stats.ems++; w.brk = 30; w.lastBrk = m; w.breaks++;
+    const roads = grid.filter(g => g.t === 'open' && !(g.c >= 10 && g.r >= 6)); let best = roads[0], bd = 1e9;
+    for (const g of roads) { const d = (g.c - w.cell.c) ** 2 + (g.r - w.cell.r) ** 2; if (d < bd) { bd = d; best = g; } }
+    S.ems.push({c: best.c, r: best.r, until: m + 25, w});
+  }
+  if (psi < 6) w.emsOn = false;
+  w.hi = psi >= 7 && on;
+  if (on) { S.stats.wmin++; if (w.hi) S.stats.strain++; }
+  if (w.alert && !prevA) w.hgEp.push({s: m, e: m, hit: false});
+  if (w.alert && w.hgEp.length) w.hgEp[w.hgEp.length - 1].e = m;
+  if (w.isoAlert && !prevI) w.isoEp.push({s: m, e: m, hit: false});
+  if (w.isoAlert && w.isoEp.length) w.isoEp[w.isoEp.length - 1].e = m;
+  if (w.hi) { for (const ep of [...w.hgEp, ...w.isoEp]) if (m >= ep.s && m <= ep.e + 20) ep.hit = true; }
+  const wasHi = w.psiH.length && w.psiH[w.psiH.length - 1] >= 7;
+  if (w.hi && !wasHi) { w.hiOn.push(w.riskH.slice(-30, -4).some(r => r >= th)); w.hiOnI.push(w.isoH.slice(-30, -4).some(Boolean)); }
+  w.isoH.push(w.isoAlert); w.ctTrue.push(w.x); w.ctEst.push(w.kf.x); w.riskH.push(on ? w.risk : NaN); w.psiH.push(on ? psi : NaN);
+  w.psi = psi; w.wb = wb;
+  // position glide
+  w.tx = w.cell.c + 0.2 + 0.6 * ((w.id * 0.37) % 1); w.ty = w.cell.r + 0.2 + 0.6 * ((w.id * 0.61) % 1);
+}
+
+// ---------- drawing
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function ramp(t) {
+  const stops = [[253, 231, 192], [249, 180, 92], [239, 108, 47], [198, 47, 42], [125, 22, 34]];
+  t = Math.max(0, Math.min(1, t)) * (stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i;
+  return `rgb(${stops[i].map((a, k) => Math.round(a + (stops[i + 1][k] - a) * f)).join(',')})`;
+}
+function fit(cv) { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d; const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return [g, r.width, r.height]; }
+// ---------- isometric worksite scene (replaces the flat heat map)
+const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+const BH = grid.map(g => 0.75 + hash(g.c, g.r) * 0.85);          // building heights (tile units)
+const NODES = [{c: 0, r: 0, t: 'open'}, {c: 4, r: 6, t: 'open'}, {c: 12, r: 7, t: 'open'}, {c: 2, r: 1, t: 'canyon'}, {c: 9, r: 2, t: 'canyon'}, {c: 6, r: 4, t: 'arcade'}];
+const GWC = {c: 7, r: 0}, EDC = {c: 8, r: 0}, SIGN = {c: 0, r: 8};
+const isYard = g => g.t === 'open' && g.c >= 10 && g.r >= 6;
+let TW = 60, TH = 30, OX = 0, OY = 0, HITS = [], LASTW = 0;
+const iso = (c, r, z = 0) => [OX + (c - r) * TW / 2, OY + (c + r) * TH / 2 - z * TH];
+function quad(g, pts, fill, stroke) { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } }
+function hull(p) { p = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (up.length >= 2 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1)); }
+function sunState(m) { const h = m / 60, el = Math.max(2, 88 * Math.sin(Math.PI * (h - 5.6) / 13.2)), az = Math.PI * (h - 6) / 12; return {el, az}; }
+function shadowOf(g, c, r, w, d, h, sun) {   // ground shadow of a prism, sun-direction offset in grid units
+  const L = Math.min(4, h / Math.tan(sun.el * Math.PI / 180)), dx = -Math.cos(sun.az) * L * 0.8, dy = Math.sin(sun.az) * L * 0.35 + L * 0.25;
+  const base = [[c, r], [c + w, r], [c + w, r + d], [c, r + d]], pts = base.concat(base.map(([a, b]) => [a + dx, b + dy])).map(([a, b]) => iso(a, b));
+  quad(g, hull(pts), 'rgba(40,28,15,.22)');
+}
+function prism(g, c, r, w, d, h, top, left, right, opt = {}) {
+  const A = iso(c, r + d), B = iso(c + w, r + d), C = iso(c + w, r), T = k => iso(...k, h);
+  quad(g, [A, B, T([c + w, r + d]), T([c, r + d])], left);                     // front-left face
+  quad(g, [B, C, T([c + w, r]), T([c + w, r + d])], right);                    // front-right face
+  quad(g, [T([c, r]), T([c + w, r]), T([c + w, r + d]), T([c, r + d])], top);  // roof
+  if (opt.windows) {                                                            // window slits on both faces
+    g.fillStyle = 'rgba(60,40,25,.55)';
+    for (let z = 0.45; z < h - 0.25; z += 0.55) for (let k = 0.2; k < d - 0.05; k += 0.35) { const p = iso(c, r + d - k, z), q = iso(c, r + d - k - 0.12, z + 0.22); g.fillRect(Math.min(p[0], q[0]) + 1 + (B[0] - A[0]) * 0, Math.min(p[1], q[1]), 3, Math.abs(q[1] - p[1]) + 2); }
+    for (let z = 0.45; z < h - 0.25; z += 0.55) for (let k = 0.15; k < w - 0.05; k += 0.3) { const p = iso(c + k, r + d, z); g.fillRect(p[0] + 1, p[1] - TH * 0.2, 2.5, TH * 0.18); }
+  }
+  if (opt.crenel) {                                                             // Najdi crenellation along the front roof edges
+    g.fillStyle = top;
+    for (let k = 0; k < w; k += 0.14) { const p = iso(c + k, r + d, h), q = iso(c + k + 0.07, r + d, h); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo((p[0] + q[0]) / 2, p[1] - TH * 0.14); g.lineTo(q[0], q[1]); g.fill(); }
+    for (let k = 0; k < d; k += 0.14) { const p = iso(c + w, r + k, h), q = iso(c + w, r + k + 0.07, h); g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo((p[0] + q[0]) / 2, p[1] - TH * 0.14); g.lineTo(q[0], q[1]); g.fill(); }
+  }
+}
+function palm(g, c, r, s = 1) {
+  const [x, y] = iso(c, r), top = [x + 4 * s, y - TH * 2.2 * s];
+  g.strokeStyle = '#8a6a43'; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 6 * s, y - TH * s, top[0], top[1]); g.stroke();
+  g.strokeStyle = '#3f7d3a'; g.lineWidth = 2.6 * s;
+  for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.55; g.beginPath(); g.moveTo(...top); g.quadraticCurveTo(top[0] + Math.cos(a) * 14 * s, top[1] + Math.sin(a) * 10 * s - 6, top[0] + Math.cos(a) * 22 * s, top[1] + Math.sin(a) * 12 * s + 8); g.stroke(); }
+}
+function person(g, x, y, s, w, t) {
+  const sit = w.brk > 0, bob = sit ? 0 : Math.sin(t / 180 + w.id) * (w.M > 130 ? 1.2 : 0.3) * s;
+  const hgt = (sit ? 15 : 22) * s;
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x, y, 6 * s, 2.5 * s, 0, 0, 7); g.fill();
+  g.strokeStyle = '#2d3a4a'; g.lineWidth = 2.4 * s; g.lineCap = 'round';                         // legs
+  g.beginPath(); g.moveTo(x - 2 * s, y); g.lineTo(x - 1.5 * s, y - 8 * s + (sit ? 3 * s : 0)); g.moveTo(x + 2 * s, y); g.lineTo(x + 1.5 * s, y - 8 * s + (sit ? 3 * s : 0)); g.stroke();
+  const by = y - hgt + 6 * s + bob;
+  g.fillStyle = '#f47230'; g.fillRect(x - 4 * s, by, 8 * s, 9 * s);                             // hi-vis vest
+  g.fillStyle = '#fff3c4'; g.fillRect(x - 4 * s, by + 4 * s, 8 * s, 1.4 * s);                    // reflective band
+  g.strokeStyle = '#c98b5e'; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(x - 4 * s, by + 2 * s); g.lineTo(x - 6 * s, by + 8 * s + (w.M > 300 ? Math.sin(t / 150 + w.id) * 2 * s : 0)); g.moveTo(x + 4 * s, by + 2 * s); g.lineTo(x + 6 * s, by + 8 * s); g.stroke();
+  const rc = w.alert ? '#d7263d' : w.risk >= 0.08 ? '#f2a600' : '#16b3a2';                         // wristband = risk
+  g.fillStyle = rc; g.beginPath(); g.arc(x + 6 * s, by + 8 * s, 1.9 * s, 0, 7); g.fill();
+  g.fillStyle = '#c98b5e'; g.beginPath(); g.arc(x, by - 3 * s, 3.2 * s, 0, 7); g.fill();             // head
+  g.fillStyle = w.unaccl ? '#ffd23f' : '#ffffff'; g.beginPath(); g.ellipse(x, by - 4.6 * s, 4.4 * s, 2.4 * s, 0, Math.PI, 0); g.fill(); g.fillRect(x - 5 * s, by - 4.8 * s, 10 * s, 1.2 * s); // hard hat
+  if (w.alert && !sit) {                                                                          // alert bubble
+    const p = 0.5 + 0.5 * Math.sin(t / 120); g.fillStyle = `rgba(215,38,61,${0.25 + 0.35 * p})`; g.beginPath(); g.arc(x, y - 2, 9 * s + 4 * p, 0, 7); g.fill();
+    g.fillStyle = '#d7263d'; g.beginPath(); g.arc(x, by - 14 * s, 5 * s, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `700 ${7 * s}px Inter,sans-serif`; g.textAlign = 'center'; g.fillText('!', x, by - 11.6 * s);
+  }
+  if (sit) { g.strokeStyle = '#46c2c6'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, by - 15 * s, 3 * s, Math.PI * 0.15, Math.PI * 0.85); g.stroke(); g.fillStyle = '#46c2c6'; g.beginPath(); g.moveTo(x, by - 21 * s); g.quadraticCurveTo(x + 3 * s, by - 16 * s, x, by - 15 * s); g.quadraticCurveTo(x - 3 * s, by - 16 * s, x, by - 21 * s); g.fill(); } // water drop
+  return by;
+}
+function pole(g, nd, t, lit) {
+  const oc = nd.t === 'canyon' ? 0.5 : 0.85, orr = nd.t === 'canyon' ? 0.85 : 0.15, [x, y] = iso(nd.c + oc, nd.r + orr), top = y - TH * 2.6;
+  g.strokeStyle = '#5b6168'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, top); g.lineTo(x - 12, top + 2); g.stroke();
+  g.fillStyle = lit ? '#ffe9a6' : '#cfd4d9'; g.beginPath(); g.ellipse(x - 13, top + 3, 6, 2.6, 0, 0, 7); g.fill();
+  if (lit) { const gr = g.createRadialGradient(x - 13, top + 6, 1, x - 13, top + 6, 40); gr.addColorStop(0, 'rgba(255,230,150,.45)'); gr.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x - 13, top + 6, 40, 0, 7); g.fill(); }
+  for (let k = 0; k < 4; k++) { g.fillStyle = '#f4f4f2'; g.beginPath(); g.ellipse(x + 6, y - TH * 1.25 - k * 3, 5, 1.8, 0, 0, 7); g.fill(); g.strokeStyle = '#a9adb2'; g.lineWidth = .6; g.stroke(); } // radiation shield
+  g.fillStyle = '#111'; g.beginPath(); g.arc(x + 7, y - TH * 1.9, 4.2, 0, 7); g.fill();              // black globe
+  g.fillStyle = '#1f3b63'; g.save(); g.translate(x, top - 4); g.rotate(-0.4); g.fillRect(-6, -2, 12, 4); g.restore(); // solar panel
+  g.strokeStyle = '#5b6168'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, top - 6); g.lineTo(x + 9, top - 12); g.stroke();
+  g.fillStyle = '#5b6168'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x + 9, top - 12, 2 + k * 0, 0, 7); g.fill(); }          // anemometer hub
+  const blink = (t / 500 | 0) % 2 === 0; g.fillStyle = blink ? '#3ddc84' : '#1f6b44'; g.beginPath(); g.arc(x + 1, y - TH * 1.0, 1.8, 0, 7); g.fill();
+  HITS.push({x, y: y - TH * 1.4, r: 16, kind: 'node', ref: nd});
+  return [x, top];
+}
+function mast(g, t, pk) {
+  const [x, y] = iso(GWC.c + 0.6, GWC.r + 0.3), top = y - TH * 4.6;
+  g.strokeStyle = '#7a828b'; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(x - 7, y); g.lineTo(x - 2, top); g.moveTo(x + 7, y); g.lineTo(x + 2, top); for (let k = 0; k < 9; k++) { const a = y - (y - top) * k / 9, b = y - (y - top) * (k + 1) / 9, wa = 7 - 5 * k / 9, wb = 7 - 5 * (k + 1) / 9; g.moveTo(x - wa, a); g.lineTo(x + wb, b); g.moveTo(x + wa, a); g.lineTo(x - wb, b); } g.stroke();
+  g.fillStyle = '#e8ecef'; g.fillRect(x - 2, top - 16, 4, 16); g.fillRect(x + 4, top - 10, 3, 10); g.fillStyle = '#d7263d'; g.beginPath(); g.arc(x, top - 18, 2, 0, 7); g.fill();
+  const pulse = (t % 1600) / 1600; if (pk) for (let k = 0; k < 3; k++) { const p = (pulse + k / 3) % 1; g.strokeStyle = `rgba(37,125,224,${0.5 * (1 - p)})`; g.lineWidth = 1.5; g.beginPath(); g.arc(x, top - 10, 8 + p * 26, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+  HITS.push({x, y: top + 20, r: 22, kind: 'gateway'});
+  return [x, top - 10];
+}
+function cabinet(g) {
+  prism(g, EDC.c + 0.3, EDC.r + 0.25, 0.4, 0.3, 0.8, '#6e8b84', '#4f6963', '#5d7a73');
+  const [x, y] = iso(EDC.c + 0.5, EDC.r + 0.55, 0.45); g.fillStyle = '#9ff3d9'; g.fillRect(x - 6, y - 2, 3, 2); g.fillRect(x - 1, y - 2, 3, 2);
+  g.fillStyle = '#fff'; g.font = '600 9px Inter,sans-serif'; g.textAlign = 'center'; g.fillText('EDGE', ...iso(EDC.c + 0.5, EDC.r + 0.4, 1.0));
+  const [hx, hy] = iso(EDC.c + 0.5, EDC.r + 0.4, 0.5); HITS.push({x: hx, y: hy, r: 16, kind: 'edge'});
+}
+function signBoard(g, lvl, msg) {
+  const [x, y] = iso(SIGN.c + 0.5, SIGN.r + 0.5), w = 118, h = 40, top = y - TH * 2.3;
+  g.strokeStyle = '#4a4f55'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 30, y); g.lineTo(x - 30, top + h); g.moveTo(x + 30, y); g.lineTo(x + 30, top + h); g.stroke();
+  g.fillStyle = '#16191d'; g.fillRect(x - w / 2, top, w, h); g.strokeStyle = '#4a4f55'; g.strokeRect(x - w / 2, top, w, h);
+  g.fillStyle = lvl.col; g.fillRect(x - w / 2 + 4, top + 4, w - 8, 15);
+  g.fillStyle = '#111'; g.font = '800 10px Archivo,Inter,sans-serif'; g.textAlign = 'center'; g.fillText(`HEAT RISK: ${lvl.name}`, x, top + 15);
+  g.fillStyle = '#ffd23f'; g.font = '600 8.5px Inter,sans-serif'; g.fillText(msg, x, top + 32);
+  HITS.push({x, y: top + h / 2, r: 40, kind: 'sign'});
+}
+function ambulance(g, a, t) {
+  const c = a.c + 0.2, r = a.r + 0.3;
+  prism(g, c, r, 0.62, 0.32, 0.45, '#ffffff', '#e6e9ec', '#d5dade');
+  const [x, y] = iso(c + 0.31, r + 0.32, 0.25); g.fillStyle = '#d7263d'; g.fillRect(x - 2, y - 6, 4, 10); g.fillRect(x - 5, y - 3, 10, 4);
+  const [lx, ly] = iso(c + 0.3, r + 0.16, 0.5), on = (t / 220 | 0) % 2; g.fillStyle = on ? '#d7263d' : '#257de0'; g.beginPath(); g.arc(lx, ly, 3, 0, 7); g.fill();
+  const gl = g.createRadialGradient(lx, ly, 1, lx, ly, 26); gl.addColorStop(0, on ? 'rgba(215,38,61,.45)' : 'rgba(37,125,224,.45)'); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gl; g.beginPath(); g.arc(lx, ly, 26, 0, 7); g.fill();
+  HITS.push({x, y, r: 18, kind: 'ems', ref: a});
+}
+function cellSpot(w) {   // where inside its cell a worker stands
+  const c = w.cell, k1 = hash(w.id, 3), k2 = hash(w.id, 7);
+  if (c.t === 'canyon') return [c.c + 0.42 + 0.16 * k1, c.r + 0.15 + 0.7 * k2];
+  if (c.t === 'arcade') return [c.c + 0.25 + 0.5 * k1, c.r + 0.25 + 0.5 * k2];
+  return [c.c + 0.15 + 0.7 * k1, c.r + 0.15 + 0.7 * k2];
+}
+function heatLevel(site) {
+  const v = Math.max(site.open, site.canyon, site.arcade);
+  return v >= 30 ? {name: 'EXTREME', col: '#c62f2a'} : v >= 28 ? {name: 'HIGH', col: '#ef6c2f'} : v >= 25 ? {name: 'MODERATE', col: '#f2a600'} : {name: 'LOW', col: '#3ddc84'};
+}
+function drawMap() {
+  if (!S) return;
+  const cv = $('map'), [g, W, H] = fit(cv), t = performance.now();
+  TW = Math.min(2 * W / (COLS + ROWS) * 0.98, (H * 0.8) / ((COLS + ROWS) / 4 + 0.9)); TH = TW / 2;
+  OX = W / 2 - (COLS - ROWS) * TW / 4; OY = H - (COLS + ROWS) * TH / 2 - 10; HITS = [];
+  const m = S.t, h = m / 60, sun = sunState(m), thermal = $('view').value === 'thermal', net = $('net').value === '1';
+  const D = WX.days[S.day], w10 = D.w[Math.min(23, Math.floor(h))];
+  // sky
+  const dawn = h < 6.6 || h > 17.4, hor = OY - 10, sky = g.createLinearGradient(0, 0, 0, hor);
+  sky.addColorStop(0, dawn ? '#e9a46f' : '#4f9fd6'); sky.addColorStop(0.55, dawn ? '#f6c79a' : '#9fd0ec'); sky.addColorStop(1, dawn ? '#fbe6c8' : '#f3e4c8');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  const sx = W * (0.06 + 0.88 * (h - 6) / 12), sy = 26 + (1 - Math.sin(Math.PI * (h - 5.6) / 13.2)) * (hor - 70);
+  const sg = g.createRadialGradient(sx, sy, 2, sx, sy, 90); sg.addColorStop(0, 'rgba(255,250,215,1)'); sg.addColorStop(0.18, 'rgba(255,226,140,.85)'); sg.addColorStop(1, 'rgba(255,214,120,0)');
+  g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, 90, 0, 7); g.fill(); g.fillStyle = '#fffbe6'; g.beginPath(); g.arc(sx, sy, 15, 0, 7); g.fill();
+  for (let k = 0; k < 5; k++) {   // thin high cirrus drifting with the wind
+    const cx = ((hash(k, 4) * W + t * 0.004 * (1 + w10) * (1 + k * 0.2)) % (W + 300)) - 150, cy = 18 + hash(k, 8) * (hor * 0.45);
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3 + hash(k, 2) * 3; g.lineCap = 'round';
+    for (let j = 0; j < 3; j++) { g.beginPath(); g.moveTo(cx + j * 18, cy + j * 5); g.quadraticCurveTo(cx + 60 + j * 18, cy - 8 + j * 5, cx + 140 + j * 12, cy + 4 + j * 5); g.stroke(); }
+  }
+  for (let k = 0; k < 4; k++) { const bx = (hash(k, 11) * W + t * 0.02) % W, by = hor * 0.35 + hash(k, 12) * 40, f = Math.sin(t / 160 + k) * 3;   // birds
+    g.strokeStyle = 'rgba(60,50,40,.55)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(bx - 6, by - f); g.quadraticCurveTo(bx - 3, by - 3, bx, by); g.quadraticCurveTo(bx + 3, by - 3, bx + 6, by - f); g.stroke(); }
+  const shim = g.createLinearGradient(0, hor - 30, 0, hor + 8); shim.addColorStop(0, 'rgba(255,240,210,0)'); shim.addColorStop(1, 'rgba(255,236,200,.75)'); g.fillStyle = shim; g.fillRect(0, hor - 30, W, 38);   // heat shimmer at the horizon
+  // Kingdom Centre-style tower and skyline silhouettes on the horizon
+  g.fillStyle = 'rgba(120,110,100,.38)'; const kx = W * 0.78; g.beginPath(); g.moveTo(kx - 22, hor); g.lineTo(kx - 22, hor - 120); g.quadraticCurveTo(kx, hor - 70, kx + 22, hor - 120); g.lineTo(kx + 22, hor); g.closePath(); g.fill();
+  g.fillRect(kx - 70, hor - 70, 12, 70); g.fillRect(kx + 50, hor - 55, 16, 55); g.fillRect(W * 0.22, hor - 90, 14, 90); g.beginPath(); g.moveTo(W * 0.22 - 2, hor - 90); g.lineTo(W * 0.22 + 7, hor - 118); g.lineTo(W * 0.22 + 16, hor - 90); g.fill();
+  // distant skyline
+  g.fillStyle = 'rgba(150,135,115,.3)'; for (let k = 0; k < 40; k++) { const bx = k * W / 40, bh = 8 + hash(k, 1) * 30; g.fillRect(bx, OY - 10 - bh, W / 40 - 4, bh + 12); }
+  g.fillStyle = '#ead9b9'; g.fillRect(0, OY - 2, W, H);
+  // ground tiles
+  for (const c of grid) {
+    const P = [iso(c.c, c.r), iso(c.c + 1, c.r), iso(c.c + 1, c.r + 1), iso(c.c, c.r + 1)];
+    let col = c.t === 'arcade' ? '#e9dcc3' : c.t === 'canyon' ? '#dccaa6' : isYard(c) ? '#d8b27a' : '#4a4d52';
+    quad(g, P, col, 'rgba(0,0,0,.08)');
+    if (c.t === 'open' && !isYard(c)) {
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; g.setLineDash([5, 5]);
+      if (c.r % 3 === 0) { g.beginPath(); g.moveTo(...iso(c.c, c.r + .5)); g.lineTo(...iso(c.c + 1, c.r + .5)); g.stroke(); }
+      if (c.c % 4 === 0) { g.beginPath(); g.moveTo(...iso(c.c + .5, c.r)); g.lineTo(...iso(c.c + .5, c.r + 1)); g.stroke(); }
+      g.setLineDash([]);
+    }
+    if (thermal) { const v = S.site[c.t] + c.jit * 0.3, rgb = ramp((v - 22) / 10).replace('rgb', 'rgba').replace(')', ',.62)'); quad(g, P, rgb); }
+  }
+  // shadows of tall things
+  for (const c of grid) if (c.t === 'canyon') { shadowOf(g, c.c, c.r, 0.3, 1, BH[c.r * COLS + c.c], sun); shadowOf(g, c.c + 0.7, c.r, 0.3, 1, BH[c.r * COLS + c.c] * 0.85, sun); }
+  // drawables sorted by depth
+  const items = [];
+  for (const c of grid) {
+    const d = c.c + c.r;
+    if (c.t === 'canyon') items.push([d + 0.5, () => { const bh = BH[c.r * COLS + c.c]; prism(g, c.c, c.r, 0.3, 1, bh, '#e6cfa6', '#c9a271', '#b88f5f', {windows: 1, crenel: 1}); prism(g, c.c + 0.7, c.r, 0.3, 1, bh * 0.85, '#e2c89a', '#c49b68', '#b38858', {windows: 1, crenel: 1}); }]);
+    if (c.t === 'arcade') items.push([d + 0.9, () => {
+      for (const [a, b] of [[.1, .1], [.9, .1], [.9, .9], [.1, .9]]) { const [x, y] = iso(c.c + a, c.r + b); g.strokeStyle = '#8b8f94'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - TH * 1.25); g.stroke(); }
+      quad(g, [iso(c.c + .05, c.r + .05, 1.3), iso(c.c + .95, c.r + .05, 1.25), iso(c.c + .95, c.r + .95, 1.3), iso(c.c + .05, c.r + .95, 1.25)], 'rgba(22,150,150,.78)', 'rgba(10,90,90,.8)');
+      if ((c.c + c.r) % 2 === 0) { prism(g, c.c + .1, c.r + .65, .18, .18, .35, '#cfe9f7', '#7fb6d6', '#6aa3c4'); const [x, y] = iso(c.c + .19, c.r + .74, .5); HITS.push({x, y, r: 12, kind: 'water'}); }
+    }]);
+    if (isYard(c) && c.c === 11 && c.r === 6) items.push([d + 0.6, () => {   // tower crane + block stacks
+      const [x, y] = iso(c.c + .5, c.r + .5), top = y - TH * 6; g.strokeStyle = '#f2a600'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x - 4, y); g.lineTo(x - 2, top); g.moveTo(x + 4, y); g.lineTo(x + 2, top); for (let k = 0; k < 10; k++) { const a = y - (y - top) * k / 10, b = y - (y - top) * (k + 1) / 10; g.moveTo(x - 4, a); g.lineTo(x + 3, b); } g.stroke();
+      g.lineWidth = 2.5; g.beginPath(); g.moveTo(x - 50, top + 4); g.lineTo(x + 90, top); g.stroke(); g.lineWidth = 1; g.beginPath(); g.moveTo(x + 70, top + 1); g.lineTo(x + 70, top + 40 + 10 * Math.sin(t / 1500)); g.stroke();
+      g.fillStyle = '#8d939a'; g.fillRect(x + 64, top + 40 + 10 * Math.sin(t / 1500), 12, 7); g.fillStyle = '#5b6168'; g.fillRect(x - 54, top + 2, 14, 10);
+    }]);
+    if (isYard(c) && (c.c + c.r) % 3 === 1) items.push([d + 0.4, () => { prism(g, c.c + .55, c.r + .2, .3, .3, .25, '#bdb6aa', '#a39b8d', '#968e80'); prism(g, c.c + .55, c.r + .2, .3, .3, .5, '#c9c2b6', '#ada597', '#a0988a'); }]);
+    if (c.t === 'arcade' && c.c % 2 === 1) items.push([d + 0.95, () => palm(g, c.c + .95, c.r + .95, TW / 80)]);
+  }
+  for (const nd of NODES) items.push([nd.c + nd.r + 0.99, () => { nd.scr = pole(g, nd, t, dawn); }]);
+  items.push([GWC.c + GWC.r + 0.9, () => { S.gwScr = mast(g, t, net && S.packets.length > 0); }]);
+  items.push([EDC.c + EDC.r + 0.9, () => cabinet(g)]);
+
+  for (const a of S.ems) if (S.t <= a.until) items.push([a.c + a.r + 0.7, () => ambulance(g, a, t)]);
+  const s = Math.max(0.7, Math.min(1.8, TW / 58));
+  for (const w of S.workers) {
+    const [tc, tr] = cellSpot(w); w.gx = w.gx === undefined ? tc : w.gx + (tc - w.gx) * 0.08; w.gy = w.gy === undefined ? tr : w.gy + (tr - w.gy) * 0.08;
+    items.push([w.gx + w.gy + 0.2, () => {
+      const [x, y] = iso(w.gx, w.gy);
+      if (w.id - 1 === S.sel) { g.strokeStyle = '#1f1a14'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, 10 * s, 4.5 * s, 0, 0, 7); g.stroke(); }
+      const by = person(g, x, y, s, w, t); w.scr = [x, by]; HITS.push({x, y: (y + by) / 2, r: 12 * s, kind: 'worker', ref: w});
+    }]);
+  }
+  items.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
+  // network overlay: street-node links and packets
+  if (net && S.gwScr) {
+    g.setLineDash([3, 5]); g.strokeStyle = 'rgba(31,26,20,.35)'; g.lineWidth = 1;
+    for (const nd of NODES) if (nd.scr) { g.beginPath(); g.moveTo(...nd.scr); g.lineTo(...S.gwScr); g.stroke(); }
+    g.setLineDash([]);
+    const [ex, ey] = iso(EDC.c + .5, EDC.r + .4, .8); g.strokeStyle = 'rgba(0,184,148,.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(...S.gwScr); g.lineTo(ex, ey); g.stroke();
+    S.packets = S.packets.filter(p => t - p.t0 < 900);
+    for (const p of S.packets) { const w = p.w; if (!w.scr) continue; const f = (t - p.t0) / 900; if (f < 0) continue; const x0 = w.scr[0], y0 = w.scr[1] - 4, [x1, y1] = S.gwScr;
+      const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f - Math.sin(Math.PI * f) * 30; g.fillStyle = p.alert ? '#d7263d' : '#257de0'; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }
+  }
+  { const lvl = heatLevel(S.site), [ba, bb] = $('ban').value.split('-').map(Number);
+    const msg = h >= ba && h < bb ? `MIDDAY BAN ${ba}:00–${bb}:00 · NO SUN WORK` : w10 >= 8 ? 'DUST ADVISORY · MASKS · SLOW DOWN' : 'DRINK WATER · REST IN SHADE';
+    const sx0 = 18, sy0 = H - 92, sw = 250, shh = 60; g.strokeStyle = '#4a4f55'; g.lineWidth = 3; g.beginPath(); g.moveTo(sx0 + 40, sy0 + shh); g.lineTo(sx0 + 40, H - 4); g.moveTo(sx0 + sw - 40, sy0 + shh); g.lineTo(sx0 + sw - 40, H - 4); g.stroke();
+    g.fillStyle = '#16191d'; g.fillRect(sx0, sy0, sw, shh); g.fillStyle = lvl.col; g.fillRect(sx0 + 6, sy0 + 6, sw - 12, 23);
+    g.fillStyle = '#111'; g.font = '800 15px Archivo,Inter,sans-serif'; g.textAlign = 'center'; g.fillText(`HEAT RISK: ${lvl.name}`, sx0 + sw / 2, sy0 + 23);
+    g.fillStyle = '#ffd23f'; g.font = '600 12px Inter,sans-serif'; g.fillText(msg, sx0 + sw / 2, sy0 + 48); HITS.push({x: sx0 + sw / 2, y: sy0 + shh / 2, r: 60, kind: 'sign'}); }
+  // status pins above every worker (visible even behind buildings)
+  for (const w of S.workers) if (w.scr) { const [x, y] = w.scr, col = w.alert ? '#d7263d' : w.risk >= 0.08 ? '#f2a600' : '#16b3a2'; g.globalAlpha = 0.9; g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y - 22 * s, 3.6, 0, 7); g.fill(); g.stroke(); g.globalAlpha = 1; }
+  // dust haze from real wind
+  if (w10 >= 6) { g.fillStyle = `rgba(214,178,120,${Math.min(0.32, (w10 - 6) * 0.07)})`; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(190,150,95,.5)'; for (let k = 0; k < 60; k++) { const x = (hash(k, 5) * W + t * 0.05 * (1 + hash(k, 2))) % W, y = hash(k, 9) * H; g.fillRect(x, y, 2, 1); } }
+  // corner readout
+  g.textAlign = 'left'; g.font = '600 14px Inter,sans-serif'; const lines = [`Open asphalt WBGT ${S.site.open.toFixed(1)} °C`, `Street canyon ${S.site.canyon.toFixed(1)} °C · Shade ${S.site.arcade.toFixed(1)} °C`, `Wind ${w10.toFixed(1)} m/s · Sun ${Math.round(S.w.S)} W/m²`];
+  g.fillStyle = 'rgba(255,250,241,.88)'; g.beginPath(); g.roundRect(8, 8, Math.max(...lines.map(l => g.measureText(l).width)) + 14, lines.length * 19 + 10, 8); g.fill();
+  lines.forEach((l, i) => { g.fillStyle = '#1f1a14'; g.fillText(l, 15, 26 + i * 19); });
+}
+function tipText(hit) {
+  const w8 = S.w;
+  if (hit.kind === 'worker') { const w = hit.ref; return `<b>Worker ${w.id}</b> · ${w.unaccl ? 'unacclimatized (yellow hat)' : 'acclimatized'}<br>${w.brk > 0 ? 'Cooling break in shade' : w.M > 130 ? `Working, ${Math.round(w.M)} W` : 'Resting'} · WBGT ${w.wb.toFixed(1)} °C<br>HR ${Math.round(w.hrl)} bpm · core ${w.kf.x.toFixed(2)} °C (est.) · PSI ${Math.max(0, w.psi).toFixed(1)}<br>Risk in 20 min: <b>${(100 * w.risk).toFixed(0)}%</b> · reports every ${$('policy').value === 'adaptive' ? w.period : $('policy').value} min`; }
+  if (hit.kind === 'node') { const nd = hit.ref, v = S.site[nd.t]; return `<b>Smart pole · street node</b> (${nd.t === 'open' ? 'open asphalt' : nd.t === 'canyon' ? 'street canyon' : 'shaded arcade'})<br>Air ${w8.Ta.toFixed(1)} °C · RH ${Math.round(w8.RH)}% · sun ${Math.round(w8.S)} W/m² · wind ${w8.v.toFixed(1)} m/s<br>WBGT <b>${v.toFixed(1)} °C</b> · LoRaWAN uplink every 1 min (12 B)`; }
+  if (hit.kind === 'gateway') return `<b>LoRaWAN gateway</b> · 8 channels<br>Wearable reports in the last minute: ${S.lastRep || 0}<br>Street-node reports: 6 per minute`;
+  if (hit.kind === 'edge') return `<b>Edge node (MEC / Jetson)</b><br>Kalman core temperature, 80-tree risk model, reporting policy<br>Alerts today: ${S.workers.reduce((a, w) => a + w.hgEp.length, 0)} · only summaries leave the edge`;
+  if (hit.kind === 'sign') return `<b>Roadside heat sign</b><br>Level from the hottest street node; shows the MHRSD midday ban, dust advisories and hydration reminders`;
+  if (hit.kind === 'water') return `<b>Water and shade station</b><br>Where workers take 15-min cooling breaks`;
+  if (hit.kind === 'ems') return `<b>EMS escalation</b><br>Worker ${hit.ref.w.id} reached PSI ≥ 8.5; ambulance dispatched and worker withdrawn from work`;
+  return '';
+}
+
+function drawFlat() {
+  const [g, W, H] = fit($('map')), cw = W / COLS, ch = H / ROWS; HITS = [];
+  for (const c of grid) {
+    const v = S.site[c.t] + c.jit * 0.3; g.fillStyle = ramp((v - 22) / 10); g.fillRect(c.c * cw, c.r * ch, cw + 0.5, ch + 0.5);
+    if (c.t === 'canyon') { g.fillStyle = 'rgba(40,25,15,.16)'; g.fillRect(c.c * cw + cw * .14, c.r * ch + ch * .14, cw * .72, ch * .72); }
+    if (c.t === 'arcade') { g.strokeStyle = 'rgba(15,124,128,.75)'; g.lineWidth = 1.5; for (let k = 1; k < 4; k++) { g.beginPath(); g.moveTo(c.c * cw + k * cw / 4, c.r * ch + ch * .2); g.lineTo(c.c * cw + k * cw / 4, c.r * ch + ch * .8); g.stroke(); } }
+  }
+  g.font = '600 12px Inter,sans-serif'; g.textBaseline = 'top';
+  const lab = (t, x, y) => { g.lineWidth = 4; g.strokeStyle = 'rgba(255,250,241,.85)'; g.strokeText(t, x, y); g.fillStyle = '#1f1a14'; g.fillText(t, x, y); };
+  lab(`open asphalt ${S.site.open.toFixed(1)} °C`, 6, 6); lab(`street canyon ${S.site.canyon.toFixed(1)} °C`, 6 + cw, ch + 6); lab(`shaded arcade ${S.site.arcade.toFixed(1)} °C`, 6 + cw * 6, ch * 4 + 6);
+  const net = $('net').value === '1', GW = {c: 7.5, r: 0.5}, ED = {c: 9.0, r: 0.5};
+  const NODES = [{c: 0, r: 0}, {c: 4, r: 6}, {c: 12, r: 7}, {c: 2, r: 1}, {c: 9, r: 2}, {c: 6, r: 4}];
+  if (net) {
+    g.setLineDash([4, 4]); g.strokeStyle = 'rgba(31,26,20,.45)'; g.lineWidth = 1;
+    for (const nd of NODES) { g.beginPath(); g.moveTo((nd.c + .5) * cw, (nd.r + .5) * ch); g.lineTo(GW.c * cw, GW.r * ch); g.stroke(); }
+    g.setLineDash([]);
+    for (const w of S.workers) { w.px = w.px === undefined ? w.tx : w.px + (w.tx - w.px) * 0.5; w.py = w.py === undefined ? w.ty : w.py + (w.ty - w.py) * 0.5; if (w.justSent && onShift(S.t)) { g.beginPath(); g.moveTo(w.px * cw, w.py * ch); g.lineTo(GW.c * cw, GW.r * ch); g.strokeStyle = 'rgba(37,125,224,.55)'; g.lineWidth = 1.2; g.stroke(); } }
+    g.beginPath(); g.moveTo(GW.c * cw, GW.r * ch); g.lineTo(ED.c * cw, ED.r * ch); g.strokeStyle = '#1f1a14'; g.lineWidth = 2.5; g.stroke();
+    for (const nd of NODES) { const x = (nd.c + .5) * cw, y = (nd.r + .5) * ch; g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 7, y); g.lineTo(x, y + 7); g.lineTo(x - 7, y); g.closePath(); g.fillStyle = '#fffaf1'; g.fill(); g.strokeStyle = '#1f1a14'; g.lineWidth = 1.5; g.stroke(); }
+    g.beginPath(); g.moveTo(GW.c * cw, GW.r * ch - 10); g.lineTo(GW.c * cw + 9, GW.r * ch + 7); g.lineTo(GW.c * cw - 9, GW.r * ch + 7); g.closePath(); g.fillStyle = '#257de0'; g.fill(); g.strokeStyle = '#fffaf1'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#00b894'; g.fillRect(ED.c * cw - 9, ED.r * ch - 9, 18, 18); g.strokeStyle = '#fffaf1'; g.lineWidth = 2; g.strokeRect(ED.c * cw - 9, ED.r * ch - 9, 18, 18);
+  }
+  for (const w of S.workers) {
+    if (!net) { w.px = w.px === undefined ? w.tx : w.px + (w.tx - w.px) * 0.5; w.py = w.py === undefined ? w.ty : w.py + (w.ty - w.py) * 0.5; }
+    const x = w.px * cw, y = w.py * ch, rad = Math.max(5, Math.min(9, cw * 0.14)); HITS.push({x, y, r: rad + 4, kind: 'worker', ref: w});
+    if (w.brk > 0) { g.beginPath(); g.arc(x, y, rad + 5, 0, 7); g.strokeStyle = '#0f7c80'; g.lineWidth = 2; g.stroke(); }
+    g.beginPath(); g.arc(x, y, rad, 0, 7); g.fillStyle = w.alert ? '#d7263d' : w.risk >= 0.08 ? '#f2a600' : '#0f7c80'; g.fill();
+    g.lineWidth = w.id - 1 === S.sel ? 3 : 1.5; g.strokeStyle = w.id - 1 === S.sel ? '#1f1a14' : '#fffaf1'; g.stroke();
+  }
+}
+function drawTrace() {
+  const w = S.workers[S.sel]; if (!w) return;
+  const [g, W, H] = fit($('trace')), pl = 38, pr = 8, pt = 8, pb = 22, iw = W - pl - pr, ih = (H - pt - pb);
+  const h1 = ih * 0.58, h2 = ih * 0.32, y2 = pt + h1 + ih * 0.1;
+  const X = i => pl + iw * i / (N - 1), ink = css('--ink'), mute = css('--mute'), rule = css('--rule');
+  g.font = '12px Inter,sans-serif'; g.fillStyle = mute; g.strokeStyle = rule; g.lineWidth = 1;
+  const lo = 36.6, hi = 39.8, Y = v => pt + h1 * (1 - (v - lo) / (hi - lo));
+  for (const v of [37, 38, 39]) { g.beginPath(); g.moveTo(pl, Y(v)); g.lineTo(W - pr, Y(v)); g.stroke(); g.fillText(v + '°', 4, Y(v) - 6); }
+  for (const hh of [6, 9, 12, 15, 18]) { const xi = X((hh * 60 - M0)); g.fillText(String(hh).padStart(2, '0'), xi - 7, H - 16); }
+  g.fillStyle = 'rgba(150,140,120,.13)'; g.fillRect(X(360), pt, X(540) - X(360), h1 + ih * 0.1 + h2);
+  const line = (arr, col, dash) => { g.beginPath(); g.setLineDash(dash || []); g.strokeStyle = col; g.lineWidth = 2; arr.forEach((v, i) => { const y = Y(Math.max(lo, Math.min(hi, v))); i ? g.lineTo(X(i), y) : g.moveTo(X(i), y); }); g.stroke(); g.setLineDash([]); };
+  line(w.ctTrue, '#c62f2a'); line(w.ctEst, ink, [4, 3]);
+  const th = +$('th').value, bw = Math.max(1, iw / N), rMax = Math.max(0.2, th * 4);
+  w.riskH.forEach((r, i) => { if (isNaN(r)) return; g.fillStyle = r >= th ? '#d7263d' : r >= 0.08 ? '#f2a600' : '#0f7c80'; const hgt = h2 * Math.min(1, r / rMax); g.fillRect(X(i), y2 + h2 - hgt, bw, hgt); });
+  g.strokeStyle = mute; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(pl, y2 + h2 * (1 - th / rMax)); g.lineTo(W - pr, y2 + h2 * (1 - th / rMax)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = mute; g.fillText('risk', 4, y2 + h2 / 2 - 6); g.fillText((100 * rMax).toFixed(0) + '%', 4, y2 - 2);
+  $('who').textContent = `Worker ${w.id} · ${w.unaccl ? 'unacclimatized' : 'acclimatized'} · ${w.site === 'open' ? 'open asphalt' : w.site === 'canyon' ? 'street canyon' : 'shaded arcade'} · ${Math.round(w.M)} W · WBGT ${w.wb.toFixed(1)} °C · PSI ${Math.max(0, w.psi).toFixed(1)} · risk ${(100 * w.risk).toFixed(0)}% · reports every ${$('policy').value === 'adaptive' ? w.period : $('policy').value} min${w.brk > 0 ? ' · on cooling break' : ''}`;
+}
+function drawKpis() {
+  let fa = 0, ep = 0, ifa = 0, iep = 0, on = 0, warned = 0, warnedI = 0;
+  for (const w of S.workers) { for (const e of w.hgEp) { ep++; if (!e.hit && S.t > e.e + 20) fa++; } for (const e of w.isoEp) { iep++; if (!e.hit && S.t > e.e + 20) ifa++; } on += w.hiOn.length; warned += w.hiOn.filter(Boolean).length; warnedI += w.hiOnI.filter(Boolean).length; }
+  const hrs = S.stats.wmin / 60;
+  $('kStrain').textContent = S.stats.strain.toLocaleString();
+  $('kCaught').textContent = on ? `${warned} / ${on}` : '–'; $('kCaughtI').textContent = on ? `${warnedI} / ${on}` : '–';
+  $('kHG').textContent = `${ep} (${fa})`; $('kISO').textContent = `${iep} (${ifa})`;
+  $('kRep').textContent = hrs ? (S.stats.rep / hrs).toFixed(1) : '0'; $('kEms').textContent = S.stats.ems; $('kWork').textContent = `${(S.stats.work / 60).toFixed(0)} (${S.stats.breaks})`;
+  const out = Math.round(hrs * (4 + 0) * 64 / Math.max(1, S.workers.length) * S.workers.length + ep * 64), raw = Math.round(hrs * 3600 * 12);
+  $('kBytes').textContent = `${(out / 1000).toFixed(1)} kB / ${(raw / 1000).toFixed(0)} kB`;
+  const hh = Math.floor(S.t / 60), mm = S.t % 60, D = WX.days[S.day];
+  $('clock').firstChild.nodeValue = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  $('dateLbl').textContent = `${D.date} · ${S.w.Ta.toFixed(1)} °C · RH ${Math.round(S.w.RH)}% · sun ${Math.round(S.w.S)} W/m²${onShift(S.t) ? '' : ' · off shift / midday ban'}`;
+}
+function drawAll() { drawTrace(); drawKpis(); }
+function frame() { try { $('view').value === 'flat' ? drawFlat() : drawMap(); } catch (e) { console.error(e); } requestAnimationFrame(frame); }
+function tick() { step(+$('speed').value); drawAll(); }
+function start() { if (S.t >= M1 - 1) reset(); playing = true; $('play').textContent = 'Pause'; timer = setInterval(tick, 120); }
+function stop() { playing = false; $('play').textContent = 'Play'; clearInterval(timer); }
+
+// ---------- wiring
+$('day').innerHTML = WX.days.map((d, i) => `<option value="${i}">${d.date} (max ${Math.max(...d.t).toFixed(1)} °C)</option>`).join('');
+$('day').value = String(WX.hottest);
+$('th').value = String(MODEL.threshold); $('thV').textContent = (+$('th').value).toFixed(2);
+$('play').onclick = () => playing ? stop() : start();
+$('reset').onclick = () => { stop(); reset(); };
+$('day').onchange = () => { stop(); reset(); };
+$('nw').oninput = () => { $('nwV').textContent = $('nw').value; }; $('nw').onchange = () => { stop(); reset(); };
+$('un').oninput = () => { $('unV').textContent = $('un').value + '%'; }; $('un').onchange = () => { stop(); reset(); };
+$('th').oninput = () => { $('thV').textContent = (+$('th').value).toFixed(2); drawAll(); };
+$('policy').onchange = () => { stop(); reset(); };
+$('act').onchange = () => { stop(); reset(); }; $('ban').onchange = () => { stop(); reset(); }; $('net').onchange = () => drawAll();
+const typDay = WX.days.findIndex(d => d.date === '08 Jul');
+document.querySelectorAll('.presets button').forEach(b => b.onclick = () => {
+  const p = b.dataset.p; stop();
+  $('day').value = String(p === 'typ' ? Math.max(0, typDay) : WX.hottest);
+  $('un').value = p === 'hot70' ? '70' : '30'; $('unV').textContent = $('un').value + '%';
+  $('act').value = p === 'none' || p === 'strict' ? 'none' : 'hg'; $('ban').value = p === 'strict' ? '11-16' : '12-15';
+  reset(); start();
+});
+const hitAt = ev => { const r = $('map').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top; let best = null, bd = 1e9; for (const h of HITS) { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { bd = d; best = h; } } return [best, x, y]; };
+$('map').onclick = ev => { const [h] = hitAt(ev); if (h && h.kind === 'worker') { S.sel = S.workers.indexOf(h.ref); drawAll(); } };
+$('map').onmousemove = ev => { const [h, x, y] = hitAt(ev), tip = $('tip'); if (!h) { tip.hidden = true; $('map').style.cursor = 'default'; return; } tip.innerHTML = tipText(h); tip.hidden = false; $('map').style.cursor = h.kind === 'worker' ? 'pointer' : 'help';
+  const W = $('map').clientWidth; tip.style.left = Math.min(W - 260, Math.max(4, x + 14)) + 'px'; tip.style.top = Math.max(4, y - 10) + 'px'; };
+$('map').onmouseleave = () => { $('tip').hidden = true; };
+$('view').onchange = () => {};
+const ro = new ResizeObserver(() => S && drawAll()); ro.observe($('trace'));
+reset();
+// open mid-morning so the first view shows the district working
+step(150); S.sel = S.workers.reduce((b, w, i, a) => w.risk > a[b].risk ? i : b, 0); drawAll(); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

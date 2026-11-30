@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>HeatGuard architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#fff}canvas{display:block}</style></head>
+<body><canvas id="c" width="3600" height="2400" style="width:1800px;height:1200px"></canvas>
+<script>
+{
+const cv = document.getElementById('c'), g = cv.getContext('2d'); g.scale(2, 2);
+const W = 1800, H = 1200, F = 'Inter, DejaVu Sans, sans-serif';
+const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+let AX = 0, AY = 0, TW = 60, TH = 30;
+const at = (x, y, tw = 60) => { AX = x; AY = y; TW = tw; TH = tw / 2; };
+const iso = (c, r, z = 0) => [AX + (c - r) * TW / 2, AY + (c + r) * TH / 2 - z * TH];
+function quad(p, fill, stroke, lw = 1) { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } }
+function prism(c, r, w, d, h, top, left, right, win) {
+  const T = (a, b) => iso(a, b, h);
+  quad([iso(c, r + d), iso(c + w, r + d), T(c + w, r + d), T(c, r + d)], left, 'rgba(0,0,0,.12)');
+  quad([iso(c + w, r + d), iso(c + w, r), T(c + w, r), T(c + w, r + d)], right, 'rgba(0,0,0,.12)');
+  quad([T(c, r), T(c + w, r), T(c + w, r + d), T(c, r + d)], top, 'rgba(0,0,0,.12)');
+  if (win) { g.fillStyle = win; for (let z = 0.35; z < h - 0.2; z += 0.45) { for (let k = 0.15; k < w - 0.1; k += 0.28) { const p = iso(c + k, r + d, z); g.fillRect(p[0] + 2, p[1] - TH * 0.22, TW * 0.08, TH * 0.18); } for (let k = 0.15; k < d - 0.1; k += 0.28) { const p = iso(c + w, r + d - k, z); g.fillRect(p[0] - TW * 0.1, p[1] - TH * 0.22, TW * 0.08, TH * 0.18); } } }
+}
+function slab(cols, rows, top, side) { prism(0, 0, cols, rows, 0.25, top, side, side); }
+function person(x, y, s, vest = '#f47230', band = '#16b3a2', hat = '#fff', sit = false) {
+  const hgt = (sit ? 15 : 22) * s;
+  g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x, y, 6 * s, 2.5 * s, 0, 0, 7); g.fill();
+  g.strokeStyle = '#2d3a4a'; g.lineWidth = 2.4 * s; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - 2 * s, y); g.lineTo(x - 1.5 * s, y - 8 * s); g.moveTo(x + 2 * s, y); g.lineTo(x + 1.5 * s, y - 8 * s); g.stroke();
+  const by = y - hgt + 6 * s; g.fillStyle = vest; g.fillRect(x - 4 * s, by, 8 * s, 9 * s); g.fillStyle = '#fff3c4'; g.fillRect(x - 4 * s, by + 4 * s, 8 * s, 1.4 * s);
+  g.strokeStyle = '#c98b5e'; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(x - 4 * s, by + 2 * s); g.lineTo(x - 6 * s, by + 8 * s); g.moveTo(x + 4 * s, by + 2 * s); g.lineTo(x + 6 * s, by + 8 * s); g.stroke();
+  g.fillStyle = band; g.beginPath(); g.arc(x + 6 * s, by + 8 * s, 2.2 * s, 0, 7); g.fill();
+  g.fillStyle = '#c98b5e'; g.beginPath(); g.arc(x, by - 3 * s, 3.2 * s, 0, 7); g.fill();
+  if (hat) { g.fillStyle = hat; g.beginPath(); g.ellipse(x, by - 4.6 * s, 4.4 * s, 2.4 * s, 0, Math.PI, 0); g.fill(); g.fillRect(x - 5 * s, by - 4.8 * s, 10 * s, 1.2 * s); }
+  else { g.fillStyle = '#2d2a26'; g.beginPath(); g.arc(x, by - 4.4 * s, 3.4 * s, Math.PI, 0); g.fill(); }
+  return by;
+}
+function pole(x, y, s = 1) {
+  const top = y - 78 * s; g.strokeStyle = '#5b6168'; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x, top); g.lineTo(x - 14 * s, top + 3 * s); g.stroke();
+  g.fillStyle = '#cfd4d9'; g.beginPath(); g.ellipse(x - 15 * s, top + 4 * s, 7 * s, 3 * s, 0, 0, 7); g.fill();
+  for (let k = 0; k < 4; k++) { g.fillStyle = '#f4f4f2'; g.beginPath(); g.ellipse(x + 7 * s, y - 38 * s - k * 3.5 * s, 6 * s, 2 * s, 0, 0, 7); g.fill(); g.strokeStyle = '#a9adb2'; g.lineWidth = .7; g.stroke(); }
+  g.fillStyle = '#111'; g.beginPath(); g.arc(x + 8 * s, y - 58 * s, 5 * s, 0, 7); g.fill();
+  g.save(); g.translate(x, top - 5 * s); g.rotate(-0.4); g.fillStyle = '#1f3b63'; g.fillRect(-8 * s, -2.5 * s, 16 * s, 5 * s); g.restore();
+  g.fillStyle = '#3ddc84'; g.beginPath(); g.arc(x + 1.5 * s, y - 30 * s, 2.2 * s, 0, 7); g.fill();
+}
+function palm(x, y, s = 1) {
+  const top = [x + 5 * s, y - 62 * s]; g.strokeStyle = '#8a6a43'; g.lineWidth = 4 * s; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8 * s, y - 30 * s, ...top); g.stroke();
+  g.strokeStyle = '#3f7d3a'; g.lineWidth = 3 * s; for (let k = 0; k < 7; k++) { const a = -Math.PI / 2 + (k - 3) * 0.55; g.beginPath(); g.moveTo(...top); g.quadraticCurveTo(top[0] + Math.cos(a) * 18 * s, top[1] + Math.sin(a) * 12 * s - 6, top[0] + Math.cos(a) * 28 * s, top[1] + Math.sin(a) * 14 * s + 10); g.stroke(); }
+}
+function lattice(x, y, hgt, w, col) {
+  const top = y - hgt; g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - w, y); g.lineTo(x - w * 0.25, top); g.moveTo(x + w, y); g.lineTo(x + w * 0.25, top);
+  for (let k = 0; k < 12; k++) { const a = y - hgt * k / 12, b = y - hgt * (k + 1) / 12, wa = w - w * 0.75 * k / 12, wb = w - w * 0.75 * (k + 1) / 12; g.moveTo(x - wa, a); g.lineTo(x + wb, b); g.moveTo(x + wa, a); g.lineTo(x - wb, b); } g.stroke(); return top;
+}
+function waves(x, y, col, n = 3, r0 = 10) { for (let k = 0; k < n; k++) { g.strokeStyle = col; g.globalAlpha = 0.8 - k * 0.22; g.lineWidth = 2.2; g.beginPath(); g.arc(x, y, r0 + k * 9, -Math.PI * 0.85, -Math.PI * 0.15); g.stroke(); } g.globalAlpha = 1; }
+function label(x, y, title, sub, col = '#1f2937', align = 'center') {
+  g.textAlign = align; g.font = `800 17px ${F}`; g.fillStyle = col; g.fillText(title, x, y);
+  if (sub) { g.font = `500 13px ${F}`; g.fillStyle = '#4b5563'; sub.split('\n').forEach((l, i) => g.fillText(l, x, y + 18 + i * 16)); }
+}
+function pill(x, y, text, col) {
+  g.font = `700 13px ${F}`; const w = g.measureText(text).width + 18; g.fillStyle = '#fff'; g.strokeStyle = col; g.lineWidth = 2;
+  g.beginPath(); g.roundRect(x - w / 2, y - 12, w, 24, 12); g.fill(); g.stroke(); g.fillStyle = col; g.textAlign = 'center'; g.fillText(text, x, y + 4.5);
+}
+function link(p0, p1, col, text, opt = {}) {
+  const [x0, y0] = p0, [x1, y1] = p1, bend = opt.bend ?? 0.2, mx = (x0 + x1) / 2 - (y1 - y0) * bend, my = (y0 + y1) / 2 + (x1 - x0) * bend;
+  g.strokeStyle = col; g.lineWidth = opt.w || 3.2; g.setLineDash(opt.dash || []); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke(); g.setLineDash([]);
+  const ang = Math.atan2(y1 - my, x1 - mx); g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - 13 * Math.cos(ang - 0.4), y1 - 13 * Math.sin(ang - 0.4)); g.lineTo(x1 - 13 * Math.cos(ang + 0.4), y1 - 13 * Math.sin(ang + 0.4)); g.fill();
+  if (opt.both) { const a2 = Math.atan2(y0 - my, x0 - mx); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 - 13 * Math.cos(a2 - 0.4), y0 - 13 * Math.sin(a2 - 0.4)); g.lineTo(x0 - 13 * Math.cos(a2 + 0.4), y0 - 13 * Math.sin(a2 + 0.4)); g.fill(); }
+  if (text) { const t = opt.t ?? 0.5, lx = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * mx + t * t * x1, ly = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * my + t * t * y1; pill(lx + (opt.dx || 0), ly + (opt.dy || 0), text, col); }
+}
+// ---------------- background
+g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+const sk = g.createLinearGradient(0, 0, 0, 520); sk.addColorStop(0, '#e8f3fb'); sk.addColorStop(1, '#ffffff'); g.fillStyle = sk; g.fillRect(0, 0, W, 520);
+g.textAlign = 'center'; g.font = `800 30px ${F}`; g.fillStyle = '#1f2937'; g.fillText('HeatGuard Smart-City IoT Architecture', W / 2, 46);
+g.font = `500 16px ${F}`; g.fillStyle = '#4b5563'; g.fillText('Reference deployment for an outdoor worksite in Riyadh: sensing, access, edge, city platform and response', W / 2, 72);
+
+// ---------------- 1. worksite (bottom-left)
+at(330, 560, 96);
+slab(6, 5, '#e2cfa8', '#c9b48c');
+for (const [c, r] of [[0, 0], [0, 1.2], [1.3, 0]]) prism(c + 0.1, r + 0.1, 0.9, 0.9, 1.6 + hash(c, r), '#e6cfa6', '#c9a271', '#b88f5f', 'rgba(70,45,25,.5)');
+prism(0.15, 3.6, 1.2, 1.0, 0.9, '#e6cfa6', '#c9a271', '#b88f5f', 'rgba(70,45,25,.5)');
+// asphalt strip
+quad([iso(2.6, 0, .26), iso(3.6, 0, .26), iso(3.6, 5, .26), iso(2.6, 5, .26)], '#4a4d52'); g.setLineDash([8, 8]); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(...iso(3.1, 0, .26)); g.lineTo(...iso(3.1, 5, .26)); g.stroke(); g.setLineDash([]);
+// shade canopy + water
+for (const [a, b] of [[4.2, 0.4], [5.6, 0.4], [5.6, 1.8], [4.2, 1.8]]) { const [x, y] = iso(a, b, .26); g.strokeStyle = '#8b8f94'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - TH * 1.5); g.stroke(); }
+quad([iso(4.1, 0.3, 1.8), iso(5.7, 0.3, 1.75), iso(5.7, 1.9, 1.8), iso(4.1, 1.9, 1.75)], 'rgba(22,150,150,.85)', 'rgba(10,90,90,.9)');
+prism(4.4, 1.3, 0.3, 0.3, 0.75, '#cfe9f7', '#7fb6d6', '#6aa3c4');
+// crane
+{ const [x, y] = iso(1.8, 3.2, .26); const top = y - 290; g.strokeStyle = '#f2a600'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x - 5, y); g.lineTo(x - 3, top); g.moveTo(x + 5, y); g.lineTo(x + 3, top); for (let k = 0; k < 12; k++) { const a = y - (y - top) * k / 12, b = y - (y - top) * (k + 1) / 12; g.moveTo(x - 5, a); g.lineTo(x + 4, b); } g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(x - 60, top + 5); g.lineTo(x + 120, top); g.stroke(); g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + 95, top); g.lineTo(x + 95, top + 70); g.stroke(); g.fillStyle = '#8d939a'; g.fillRect(x + 87, top + 70, 16, 9); }
+// smart poles (street nodes)
+const P1 = iso(2.4, 0.4, .26), P2 = iso(3.9, 3.6, .26); pole(...P1, 1.35); pole(...P2, 1.35);
+palm(...iso(5.8, 3.3, .26), 1.4); palm(...iso(0.2, 2.6, .26), 1.2);
+// workers
+const WK = [[3.0, 2.0, '#16b3a2', '#fff'], [4.6, 3.2, '#f2a600', '#ffd23f'], [2.2, 4.2, '#d7263d', '#ffd23f'], [5.0, 1.1, '#16b3a2', '#fff', true], [1.6, 2.5, '#16b3a2', '#fff']];
+const wpos = WK.map(([c, r, band, hat, sit]) => { const [x, y] = iso(c, r, .26); person(x, y, 2.3, '#f47230', band, hat, sit); return [x, y - 36]; });
+{ const [x, y] = wpos[2]; g.fillStyle = '#d7263d'; g.beginPath(); g.arc(x, y - 30, 10, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `800 14px ${F}`; g.textAlign = 'center'; g.fillText('!', x, y - 25); }
+// site gateway (BLE) on a short pole
+const BG = iso(4.9, 4.4, .26); g.strokeStyle = '#5b6168'; g.lineWidth = 3; g.beginPath(); g.moveTo(...BG); g.lineTo(BG[0], BG[1] - 55); g.stroke(); g.fillStyle = '#334155'; g.beginPath(); g.roundRect(BG[0] - 13, BG[1] - 75, 26, 22, 4); g.fill(); g.fillStyle = '#60a5fa'; g.fillRect(BG[0] - 7, BG[1] - 68, 14, 3); waves(BG[0], BG[1] - 78, '#f47230', 2, 8); g.font = `700 12px ${F}`; g.fillStyle = '#374151'; g.textAlign = 'left'; g.fillText('site BLE gateway', BG[0] + 18, BG[1] - 92);
+label(350, 880, 'Riyadh outdoor worksite', 'Smart poles (T, RH, solar, wind, black globe → WBGT)\nWorkers with HR / skin-temp. / activity wristbands\nShade and water stations · MHRSD midday ban 12:00–15:00');
+
+// ---------------- 2. access: LoRaWAN gateway (above worksite) + 5G tower (middle)
+const LG = [700, 520]; const lgTop = lattice(LG[0], LG[1], 230, 18, '#7a828b'); g.fillStyle = '#e8ecef'; g.fillRect(LG[0] - 3, lgTop - 28, 6, 28); g.fillRect(LG[0] + 6, lgTop - 18, 4, 18); waves(LG[0], lgTop - 18, '#257de0', 3, 12);
+label(LG[0] + 24, LG[1] - 120, 'LoRaWAN gateway', '8 channels\nSF7–SF12', '#1f2937', 'left');
+const T5 = [1180, 600]; const t5Top = lattice(T5[0], T5[1], 250, 22, '#9aa3ad');
+for (const dx of [-14, 0, 14]) { g.fillStyle = '#f1f5f9'; g.strokeStyle = '#94a3b8'; g.lineWidth = 1; g.beginPath(); g.roundRect(T5[0] + dx - 4, t5Top + 6, 8, 26, 2); g.fill(); g.stroke(); }
+waves(T5[0], t5Top + 2, '#d7263d', 3, 14); label(T5[0] + 30, T5[1] - 150, '5G base station', 'alerts to phones\nMEC host', '#1f2937', 'left');
+
+// ---------------- 3. edge (center)
+at(880, 610, 96);
+slab(2.4, 1.8, '#e5e7eb', '#cbd5e1');
+for (let k = 0; k < 3; k++) { prism(0.25 + k * 0.7, 0.3, 0.5, 0.6, 1.9, '#334155', '#1e293b', '#273449'); for (let z = 0.4; z < 1.8; z += 0.22) { const p = iso(0.25 + k * 0.7 + 0.5, 0.6, z); g.fillStyle = z > 1.2 ? '#34d399' : '#60a5fa'; g.fillRect(p[0] - 8, p[1] - 4, 4, 2); g.fillRect(p[0] - 2, p[1] - 4, 6, 2); } }
+prism(0.5, 1.15, 0.9, 0.45, 0.35, '#2d3a2f', '#76b900', '#5d8f00');
+label(895, 760, 'Edge node (MEC / Jetson AGX Orin)', 'MQTT broker · WBGT site matching\nKalman core temperature · 80-tree risk model\nRisk-adaptive reporting policy (1 / 3 / 10 min)');
+
+// ---------------- 4. city platform (top center): cloud
+const CL = [900, 190];
+const CC = [[-120, 30, 55], [-55, -10, 72], [30, -28, 84], [115, 8, 64], [170, 38, 44], [-170, 50, 38], [0, 45, 70], [80, 50, 60], [-90, 55, 55]];
+g.fillStyle = '#94a3b8'; for (const [dx, dy, r] of CC) { g.beginPath(); g.arc(CL[0] + dx, CL[1] + dy, r + 2.5, 0, 7); g.fill(); }
+g.fillStyle = '#f8fafc'; for (const [dx, dy, r] of CC) { g.beginPath(); g.arc(CL[0] + dx, CL[1] + dy, r, 0, 7); g.fill(); }
+at(CL[0] - 70, CL[1] - 10, 54); for (let k = 0; k < 3; k++) prism(k * 0.75, 0, 0.55, 0.6, 1.7, '#475569', '#334155', '#3b4a60');
+label(CL[0], CL[1] + 140, 'City heat-health platform', 'risk maps · 15-min summaries · pseudonymous IDs');
+
+// ---------------- 5. municipal control centre (top-left)
+at(250, 150, 92); slab(3.2, 2.2, '#e5e7eb', '#cbd5e1');
+prism(0.4, 0.2, 2.4, 0.15, 1.5, '#1f2937', '#111827', '#1f2937');
+for (let k = 0; k < 3; k++) { const a = iso(0.55 + k * 0.78, 0.35, 0.35), b = iso(1.15 + k * 0.78, 0.35, 1.35); g.fillStyle = '#0b1220'; g.fillRect(Math.min(a[0], b[0]), b[1], Math.abs(b[0] - a[0]), a[1] - b[1]); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { g.fillStyle = ['#fde7c0', '#f9b45c', '#ef6c2f', '#c62f2a'][(i + j + k) % 4]; g.fillRect(Math.min(a[0], b[0]) + 4 + i * (Math.abs(b[0] - a[0]) - 8) / 4, b[1] + 4 + j * (a[1] - b[1] - 8) / 3, (Math.abs(b[0] - a[0]) - 8) / 4 - 2, (a[1] - b[1] - 8) / 3 - 2); } }
+prism(0.6, 1.2, 2.0, 0.4, 0.4, '#cbd5e1', '#94a3b8', '#a3b1c2');
+{ const [x, y] = iso(1.2, 1.9); person(x, y, 2.2, '#1e3a8a', '#16b3a2', null, true); const [x2, y2] = iso(2.1, 1.9); person(x2, y2, 2.2, '#1e3a8a', '#16b3a2', null, true); }
+label(290, 300, 'Municipal heat-risk control centre', 'district dashboard · heat sign control');
+
+// ---------------- 6. employer safety office / MHRSD (top-right)
+at(1500, 130, 88); slab(2.6, 2.0, '#e5e7eb', '#cbd5e1'); prism(0.3, 0.3, 2.0, 1.4, 2.2, '#f1f5f9', '#cbd5e1', '#b6c2d1', 'rgba(37,99,235,.45)');
+label(1530, 268, 'Employer safety office · MHRSD channel', 'incident logs · ban compliance (19911 / app)');
+
+// ---------------- 7. EMS: hospital + ambulance (right)
+at(1450, 560, 78); slab(3.4, 2.2, '#e5e7eb', '#cbd5e1'); prism(0.3, 0.2, 2.0, 1.4, 2.6, '#ffffff', '#e5e7eb', '#d6dbe2', 'rgba(37,99,235,.35)');
+{ const [x, y] = iso(1.3, 1.6, 2.0); g.fillStyle = '#d7263d'; g.fillRect(x - 5, y - 16, 10, 30); g.fillRect(x - 15, y - 6, 30, 10); }
+prism(2.45, 1.3, 0.8, 0.45, 0.55, '#ffffff', '#e6e9ec', '#d5dade'); { const [x, y] = iso(2.85, 1.75, 0.3); g.fillStyle = '#d7263d'; g.fillRect(x - 2, y - 6, 4, 11); g.fillRect(x - 6, y - 2.5, 12, 4); const [lx, ly] = iso(2.8, 1.4, 0.62); g.fillStyle = '#d7263d'; g.beginPath(); g.arc(lx - 4, ly, 3.5, 0, 7); g.fill(); g.fillStyle = '#257de0'; g.beginPath(); g.arc(lx + 4, ly, 3.5, 0, 7); g.fill(); }
+label(1560, 830, 'Emergency medical services', 'escalation when PSI ≥ 8.5 or no response');
+
+// ---------------- 8. supervisor phone (bottom-right)
+const PH = [1250, 1080]; g.fillStyle = '#111827'; g.beginPath(); g.roundRect(PH[0] - 60, PH[1] - 210, 120, 220, 18); g.fill(); g.fillStyle = '#f8fafc'; g.beginPath(); g.roundRect(PH[0] - 52, PH[1] - 196, 104, 192, 10); g.fill();
+g.fillStyle = '#d7263d'; g.beginPath(); g.roundRect(PH[0] - 44, PH[1] - 184, 88, 46, 8); g.fill(); g.fillStyle = '#fff'; g.font = `800 12px ${F}`; g.textAlign = 'center'; g.fillText('HEAT ALERT', PH[0], PH[1] - 164); g.font = `600 9.5px ${F}`; g.fillText('Worker 7 · 20 min', PH[0], PH[1] - 149);
+g.fillStyle = '#334155'; g.font = `600 12px ${F}`; g.fillText('Take a 15-min', PH[0], PH[1] - 112); g.fillText('break in shade', PH[0], PH[1] - 96); g.fillStyle = '#16b3a2'; g.beginPath(); g.roundRect(PH[0] - 40, PH[1] - 76, 80, 26, 13); g.fill(); g.fillStyle = '#fff'; g.font = `700 10px ${F}`; g.fillText('Acknowledge', PH[0], PH[1] - 59);
+label(PH[0] + 80, PH[1] - 120, 'Worker / supervisor phone', 'push alert · 64 B', '#1f2937', 'left');
+
+// ---------------- links (drawn on top)
+const C = {lora: '#257de0', ble: '#f47230', ip: '#64748b', g5: '#d7263d', back: '#00a37a', down: '#f47230', city: '#7c3aed'};
+link([P1[0] + 14, P1[1] - 90], [LG[0] - 14, lgTop + 40], C.lora, 'LoRaWAN · 12 B / 1 min', {bend: -0.12, t: 0.45});
+link([P2[0] + 14, P2[1] - 90], [LG[0] + 6, LG[1] - 60], C.lora, '', {bend: 0.2});
+link([wpos[1][0] + 16, wpos[1][1] + 6], [BG[0] - 16, BG[1] - 62], C.ble, 'BLE · 7 B · 1/3/10 min', {bend: 0.35, t: 0.5, dy: 30});
+link([BG[0] + 16, BG[1] - 66], [860, 700], C.ip, 'IP', {bend: -0.15, t: 0.6});
+link([LG[0] + 14, LG[1] - 10], [870, 640], C.ip, 'IP / fibre', {bend: 0.2, t: 0.55});
+link([830, 690], [BG[0] + 18, BG[1] - 70], C.down, 'downlink: next reporting period', {bend: 0.25, dash: [8, 7], t: 0.5, dy: -16});
+link([1000, 630], [T5[0] - 26, T5[1] - 110], C.g5, '', {bend: -0.1});
+link([T5[0] + 10, T5[1] - 60], [PH[0] - 30, PH[1] - 214], C.g5, '5G push alert · 64 B', {bend: 0.15, t: 0.78});
+link([960, 590], [CL[0] + 20, CL[1] + 160], C.back, 'backhaul · summaries ~0.3 kB / worker-h', {bend: 0.06, t: 0.5});
+link([CL[0] - 200, CL[1] + 40], [500, 210], C.city, 'dashboard feed', {bend: -0.15});
+link([CL[0] + 220, CL[1] + 30], [1460, 200], C.city, 'compliance reports', {bend: 0.15});
+link([1000, 690], [1480, 700], C.g5, 'EMS escalation', {bend: 0.12, t: 0.62});
+// ---------------- legend
+const LGND = [['LoRaWAN uplink', C.lora], ['BLE uplink / downlink', C.ble], ['IP / fibre', C.ip], ['5G alerts / EMS', C.g5], ['Backhaul (summaries only)', C.back], ['City services', C.city]];
+let lx = 120; g.font = `600 14px ${F}`; g.textAlign = 'left';
+for (const [t, col] of LGND) { g.strokeStyle = col; g.lineWidth = 4; g.beginPath(); g.moveTo(lx, 1160); g.lineTo(lx + 36, 1160); g.stroke(); g.fillStyle = '#374151'; g.fillText(t, lx + 44, 1165); lx += g.measureText(t).width + 100; }
+g.strokeStyle = '#e5e7eb'; g.lineWidth = 1; g.beginPath(); g.moveTo(60, 1130); g.lineTo(W - 60, 1130); g.stroke();
+}
+</script></body></html>

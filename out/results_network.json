@@ -1,0 +1,90 @@
+{
+ "G_max": 0.05268025782891314,
+ "rows": [
+  {
+   "SF": 7,
+   "toa_wearable_ms": 56.57599999999999,
+   "toa_street_ms": 61.696,
+   "Fixed 1 min": {
+    "duty_cycle_pct": 0.09429333333333333,
+    "workers_per_gateway": 446.9478888199645,
+    "within_1pct": true
+   },
+   "Fixed 5 min": {
+    "duty_cycle_pct": 0.018858666666666666,
+    "workers_per_gateway": 2234.7394440998223,
+    "within_1pct": true
+   },
+   "Risk-adaptive": {
+    "duty_cycle_pct": 0.01680604049382716,
+    "workers_per_gateway": 2507.6820610190744,
+    "within_1pct": true
+   },
+   "street_nodes_per_gateway_1min": 409.8567777145732
+  },
+  {
+   "SF": 9,
+   "toa_wearable_ms": 185.344,
+   "toa_street_ms": 205.82399999999998,
+   "Fixed 1 min": {
+    "duty_cycle_pct": 0.3089066666666666,
+    "workers_per_gateway": 136.430225730956,
+    "within_1pct": true
+   },
+   "Fixed 5 min": {
+    "duty_cycle_pct": 0.061781333333333334,
+    "workers_per_gateway": 682.15112865478,
+    "within_1pct": true
+   },
+   "Risk-adaptive": {
+    "duty_cycle_pct": 0.05505689283950616,
+    "workers_per_gateway": 765.466485476817,
+    "within_1pct": true
+   },
+   "street_nodes_per_gateway_1min": 122.8550788920549
+  },
+  {
+   "SF": 10,
+   "toa_wearable_ms": 370.688,
+   "toa_street_ms": 411.64799999999997,
+   "Fixed 1 min": {
+    "duty_cycle_pct": 0.6178133333333332,
+    "workers_per_gateway": 68.215112865478,
+    "within_1pct": true
+   },
+   "Fixed 5 min": {
+    "duty_cycle_pct": 0.12356266666666667,
+    "workers_per_gateway": 341.07556432739,
+    "within_1pct": true
+   },
+   "Risk-adaptive": {
+    "duty_cycle_pct": 0.11011378567901232,
+    "workers_per_gateway": 382.7332427384085,
+    "within_1pct": true
+   },
+   "street_nodes_per_gateway_1min": 61.42753944602745
+  },
+  {
+   "SF": 12,
+   "toa_wearable_ms": 1318.912,
+   "toa_street_ms": 1482.752,
+   "Fixed 1 min": {
+    "duty_cycle_pct": 2.1981866666666665,
+    "workers_per_gateway": 19.172259982378133,
+    "within_1pct": false
+   },
+   "Fixed 5 min": {
+    "duty_cycle_pct": 0.4396373333333333,
+    "workers_per_gateway": 95.86129991189065,
+    "within_1pct": true
+   },
+   "Risk-adaptive": {
+    "duty_cycle_pct": 0.39178606617283956,
+    "workers_per_gateway": 107.56943623548435,
+    "within_1pct": true
+   },
+   "street_nodes_per_gateway_1min": 17.0537782163695
+  }
+ ],
+ "gain_adaptive_vs_1min": 5.6106810743415245
+}

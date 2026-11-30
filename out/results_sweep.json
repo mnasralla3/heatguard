@@ -1,0 +1,74 @@
+{
+ "ban": {
+  "strain_min_per_worker_day": 9.097916666666666,
+  "ct385_min_per_worker_day": 8.2375,
+  "work_hours_per_worker_day": 7.010763888888889,
+  "breaks_per_worker_day": 0.0,
+  "p95_peak_ct": 38.81826720951476,
+  "strain_reduction_vs_ban_only": 0.0,
+  "work_change_vs_ban_only": 0.0
+ },
+ "iso": {
+  "strain_min_per_worker_day": 1.2604166666666667,
+  "ct385_min_per_worker_day": 1.4770833333333333,
+  "work_hours_per_worker_day": 6.279166666666667,
+  "breaks_per_worker_day": 3.50625,
+  "p95_peak_ct": 38.48724497418039,
+  "strain_reduction_vs_ban_only": 0.8614609571788413,
+  "work_change_vs_ban_only": -0.10435342479322474
+ },
+ "strict": {
+  "strain_min_per_worker_day": 3.9770833333333333,
+  "ct385_min_per_worker_day": 3.7666666666666666,
+  "work_hours_per_worker_day": 5.469895833333334,
+  "breaks_per_worker_day": 0.0,
+  "p95_peak_ct": 38.6903569482772,
+  "strain_reduction_vs_ban_only": 0.5628577971147241,
+  "work_change_vs_ban_only": -0.2197860432866129
+ },
+ "hg_0.041": {
+  "strain_min_per_worker_day": 0.075,
+  "ct385_min_per_worker_day": 0.46875,
+  "work_hours_per_worker_day": 6.060590277777778,
+  "breaks_per_worker_day": 4.610416666666667,
+  "p95_peak_ct": 38.43986623044662,
+  "strain_reduction_vs_ban_only": 0.9917563544767575,
+  "work_change_vs_ban_only": -0.1355306819870239
+ },
+ "hg_0.08": {
+  "strain_min_per_worker_day": 0.12708333333333333,
+  "ct385_min_per_worker_day": 0.8604166666666667,
+  "work_hours_per_worker_day": 6.226111111111111,
+  "breaks_per_worker_day": 3.7979166666666666,
+  "p95_peak_ct": 38.48631187160212,
+  "strain_reduction_vs_ban_only": 0.9860316006411725,
+  "work_change_vs_ban_only": -0.11192115298895544
+ },
+ "hg_0.15": {
+  "strain_min_per_worker_day": 0.36875,
+  "ct385_min_per_worker_day": 1.5854166666666667,
+  "work_hours_per_worker_day": 6.431145833333333,
+  "breaks_per_worker_day": 2.825,
+  "p95_peak_ct": 38.55729635570677,
+  "strain_reduction_vs_ban_only": 0.9594687428440577,
+  "work_change_vs_ban_only": -0.08267544945767913
+ },
+ "hg_0.25": {
+  "strain_min_per_worker_day": 0.6354166666666666,
+  "ct385_min_per_worker_day": 2.1145833333333335,
+  "work_hours_per_worker_day": 6.590763888888889,
+  "breaks_per_worker_day": 2.0479166666666666,
+  "p95_peak_ct": 38.58654502269203,
+  "strain_reduction_vs_ban_only": 0.9301580032058622,
+  "work_change_vs_ban_only": -0.059907879748402726
+ },
+ "hg_0.4": {
+  "strain_min_per_worker_day": 1.18125,
+  "ct385_min_per_worker_day": 2.7729166666666667,
+  "work_hours_per_worker_day": 6.680555555555555,
+  "breaks_per_worker_day": 1.5958333333333334,
+  "p95_peak_ct": 38.607097072232236,
+  "strain_reduction_vs_ban_only": 0.8701625830089306,
+  "work_change_vs_ban_only": -0.04710019315536629
+ }
+}

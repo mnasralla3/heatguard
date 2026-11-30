@@ -1,0 +1,206 @@
+{
+ "R1": {
+  "trials": 154,
+  "participants": 40,
+  "minutes": 17228,
+  "bias": -0.016674010036591108,
+  "mae": 0.24843791491898418,
+  "rmse": 0.3231743967996261,
+  "trial_rmse_median": 0.24548120121836958,
+  "tre_max": 39.53,
+  "hr_max": 198.1,
+  "conditions": [
+   1,
+   2,
+   3,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11
+  ]
+ },
+ "R2": {
+  "tre38.5_H10": {
+   "prevalence": 0.14941356450790413,
+   "n": 15688,
+   "positive_trials": 90,
+   "ISO 7243 rule": {
+    "AUROC": 0.6268926038776487,
+    "AUPRC": 0.21047790587597628,
+    "precision": 0.15444298052993705,
+    "recall": 0.9001706484641638,
+    "median_warning_min": 62.5,
+    "warned_trials": "90/90"
+   },
+   "Reactive PSI": {
+    "AUROC": 0.8944158026820864,
+    "AUPRC": 0.5818545923561104,
+    "precision": 0.37631532013554486,
+    "recall": 0.9001706484641638,
+    "median_warning_min": 23.0,
+    "warned_trials": "78/90"
+   },
+   "Environment-only ML": {
+    "AUROC": 0.8603223969459245,
+    "AUPRC": 0.5235000867099467,
+    "precision": 0.290114120720473,
+    "recall": 0.9001706484641638,
+    "median_warning_min": 23.0,
+    "warned_trials": "82/90"
+   },
+   "Physiology-only ML": {
+    "AUROC": 0.9107262451557525,
+    "AUPRC": 0.6285308371225709,
+    "precision": 0.3943188189123528,
+    "recall": 0.9001706484641638,
+    "median_warning_min": 22.0,
+    "warned_trials": "82/90"
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9253129386422603,
+    "AUPRC": 0.6672528411717887,
+    "precision": 0.43020175259832893,
+    "recall": 0.9005972696245734,
+    "median_warning_min": 19.0,
+    "warned_trials": "77/90"
+   }
+  },
+  "tre38.5_H20": {
+   "prevalence": 0.1656771275091886,
+   "n": 14148,
+   "positive_trials": 90,
+   "ISO 7243 rule": {
+    "AUROC": 0.6426012491571667,
+    "AUPRC": 0.24614002082012593,
+    "precision": 0.17551156213608385,
+    "recall": 0.9001706484641638,
+    "median_warning_min": 62.5,
+    "warned_trials": "90/90"
+   },
+   "Reactive PSI": {
+    "AUROC": 0.8290679289024486,
+    "AUPRC": 0.4454256357311401,
+    "precision": 0.29277091716386844,
+    "recall": 0.9001706484641638,
+    "median_warning_min": 38.0,
+    "warned_trials": "75/90"
+   },
+   "Environment-only ML": {
+    "AUROC": 0.8252599447112854,
+    "AUPRC": 0.48336248892019384,
+    "precision": 0.28565629228687417,
+    "recall": 0.9005972696245734,
+    "median_warning_min": 32.0,
+    "warned_trials": "78/90"
+   },
+   "Physiology-only ML": {
+    "AUROC": 0.8653924040037333,
+    "AUPRC": 0.5351986886001575,
+    "precision": 0.3344428594071961,
+    "recall": 0.9001706484641638,
+    "median_warning_min": 34.0,
+    "warned_trials": "77/90"
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.8808017261170217,
+    "AUPRC": 0.602207006104603,
+    "precision": 0.35557802494101787,
+    "recall": 0.9001706484641638,
+    "median_warning_min": 30.5,
+    "warned_trials": "74/90"
+   }
+  },
+  "psi7_H10": {
+   "prevalence": 0.09038755736868945,
+   "n": 15688,
+   "positive_trials": 79,
+   "ISO 7243 rule": {
+    "AUROC": 0.6456204292987449,
+    "AUPRC": 0.13258843814185559,
+    "precision": 0.11849308712999908,
+    "recall": 0.9005641748942173,
+    "median_warning_min": 64.5,
+    "warned_trials": "75/79"
+   },
+   "Reactive PSI": {
+    "AUROC": 0.9232069310091594,
+    "AUPRC": 0.5240227678196381,
+    "precision": 0.3,
+    "recall": 0.9012693935119888,
+    "median_warning_min": 21.0,
+    "warned_trials": "68/79"
+   },
+   "Environment-only ML": {
+    "AUROC": 0.826003441585462,
+    "AUPRC": 0.33512424159437637,
+    "precision": 0.18523353640847112,
+    "recall": 0.9005641748942173,
+    "median_warning_min": 28.0,
+    "warned_trials": "72/79"
+   },
+   "Physiology-only ML": {
+    "AUROC": 0.9388264114503386,
+    "AUPRC": 0.5845942211461134,
+    "precision": 0.3634035287421742,
+    "recall": 0.9005641748942173,
+    "median_warning_min": 21.0,
+    "warned_trials": "65/79"
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9457905812049109,
+    "AUPRC": 0.6684140312586928,
+    "precision": 0.3814217443249701,
+    "recall": 0.9005641748942173,
+    "median_warning_min": 19.0,
+    "warned_trials": "65/79"
+   }
+  },
+  "psi7_H20": {
+   "prevalence": 0.10022618037885213,
+   "n": 14148,
+   "positive_trials": 79,
+   "ISO 7243 rule": {
+    "AUROC": 0.5907923543886979,
+    "AUPRC": 0.13678796675594201,
+    "precision": 0.09930286599535244,
+    "recall": 0.9040902679830748,
+    "median_warning_min": 65.0,
+    "warned_trials": "79/79"
+   },
+   "Reactive PSI": {
+    "AUROC": 0.8407955397830829,
+    "AUPRC": 0.3161901750642313,
+    "precision": 0.19832272091939743,
+    "recall": 0.9005641748942173,
+    "median_warning_min": 41.0,
+    "warned_trials": "70/79"
+   },
+   "Environment-only ML": {
+    "AUROC": 0.7990398667341786,
+    "AUPRC": 0.310302091315454,
+    "precision": 0.16517914888112792,
+    "recall": 0.9005641748942173,
+    "median_warning_min": 35.0,
+    "warned_trials": "72/79"
+   },
+   "Physiology-only ML": {
+    "AUROC": 0.8792804775764854,
+    "AUPRC": 0.4137947290680591,
+    "precision": 0.2524713325425069,
+    "recall": 0.9005641748942173,
+    "median_warning_min": 38.0,
+    "warned_trials": "67/79"
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9091667617668469,
+    "AUPRC": 0.5361496531940807,
+    "precision": 0.2919524462734339,
+    "recall": 0.9005641748942173,
+    "median_warning_min": 32.0,
+    "warned_trials": "68/79"
+   }
+  }
+ }
+}

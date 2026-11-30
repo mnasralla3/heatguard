@@ -1,0 +1,166 @@
+{
+  "stats": {
+    "n_workers": 40,
+    "n_days": 10,
+    "n_samples": 212000,
+    "prevalence": 0.09849056603773584,
+    "frac_time_high_strain": 0.09400462962962963,
+    "share_high_strain_before_noon": 0.32725929573996554,
+    "max_ct": 39.91946694052168,
+    "wbgt_peak": {
+      "open_asphalt": 31.695573355584237,
+      "street_canyon": 30.759110286531424,
+      "shaded_arcade": 29.712295849213316
+    },
+    "wbgt_mean_work": {
+      "open_asphalt": 27.253851367824886,
+      "street_canyon": 26.56610804328791,
+      "shaded_arcade": 25.69145918704972
+    }
+  },
+  "detection": {
+    "ENV_rule": {
+      "AUROC": 0.8945371947415438,
+      "AUPRC": 0.5275207956982845,
+      "precision": 0.26246543199530714,
+      "recall": 0.9,
+      "F1": 0.4064101732303899,
+      "false_alarms_per_hour": 14.94509433962264,
+      "threshold": -0.00844117625879548
+    },
+    "PSI_reactive": {
+      "AUROC": 0.9349228807421145,
+      "AUPRC": 0.6079025694173084,
+      "precision": 0.38008939948625636,
+      "recall": 0.9,
+      "F1": 0.5344633893147139,
+      "false_alarms_per_hour": 8.674245283018868,
+      "threshold": 5.186256668789862
+    },
+    "ENV_ML": {
+      "AUROC": 0.9380091686292858,
+      "AUPRC": 0.6085859164628171,
+      "precision": 0.35833873612753137,
+      "recall": 0.9,
+      "F1": 0.5125883091023158,
+      "false_alarms_per_hour": 9.523584905660377,
+      "threshold": 0.07683283746244102
+    },
+    "PHY_ML": {
+      "AUROC": 0.9782501401548684,
+      "AUPRC": 0.8247541693601026,
+      "precision": 0.6341792656587473,
+      "recall": 0.9,
+      "F1": 0.7440608172315489,
+      "false_alarms_per_hour": 3.0679245283018868,
+      "threshold": 0.21605303238524692
+    },
+    "FUSED": {
+      "AUROC": 0.9778814688250266,
+      "AUPRC": 0.822773897542514,
+      "precision": 0.6289615474716375,
+      "recall": 0.900095785440613,
+      "F1": 0.7404897460648924,
+      "false_alarms_per_hour": 3.1378301886792452,
+      "threshold": 0.21473595430855735
+    }
+  },
+  "lead_time": {
+    "ENV_rule": {
+      "median_lead_min": 30.0,
+      "iqr": [
+        20.0,
+        30.0
+      ],
+      "episodes": 769,
+      "detected": 747,
+      "missed": 22
+    },
+    "PSI_reactive": {
+      "median_lead_min": 24.0,
+      "iqr": [
+        10.0,
+        30.0
+      ],
+      "episodes": 769,
+      "detected": 741,
+      "missed": 28
+    },
+    "FUSED": {
+      "median_lead_min": 17.0,
+      "iqr": [
+        9.0,
+        30.0
+      ],
+      "episodes": 769,
+      "detected": 743,
+      "missed": 26
+    }
+  },
+  "footprint": {
+    "size_kb": 103.8720703125,
+    "tree_nodes": 1200,
+    "batch_inference_us_per_sample": 1.8915915000008,
+    "single_inference_ms": 0.6435570800000315
+  },
+  "policies": {
+    "fixed_1min": {
+      "reports_per_hour": 60.0,
+      "recall": 0.9165708812260537,
+      "precision": 0.6322849213691026,
+      "AUROC": 0.9807010324499743,
+      "energy_units": 345600.0,
+      "energy_rel": 1.0
+    },
+    "fixed_5min": {
+      "reports_per_hour": 12.0,
+      "recall": 0.8687260536398468,
+      "precision": 0.6032057464001862,
+      "AUROC": 0.9720992018063715,
+      "energy_units": 172800.0,
+      "energy_rel": 0.5
+    },
+    "fixed_10min": {
+      "reports_per_hour": 6.0,
+      "recall": 0.8045977011494253,
+      "precision": 0.5776967779649943,
+      "AUROC": 0.961518412861511,
+      "energy_units": 151200.0,
+      "energy_rel": 0.4375
+    },
+    "adaptive": {
+      "reports_per_hour": 12.951666666666666,
+      "recall": 0.8566091954022989,
+      "precision": 0.6223815157631011,
+      "AUROC": 0.9682454944707863,
+      "energy_units": 176226.0,
+      "energy_rel": 0.5099131944444445
+    }
+  },
+  "sensitivity": {
+    "0.5": {
+      "fixed_1min": 1.0,
+      "fixed_5min": 0.6363636363636364,
+      "fixed_10min": 0.5909090909090909,
+      "adaptive": 0.6435732323232324
+    },
+    "1.0": {
+      "fixed_1min": 1.0,
+      "fixed_5min": 0.5,
+      "fixed_10min": 0.4375,
+      "adaptive": 0.5099131944444445
+    },
+    "1.5": {
+      "fixed_1min": 1.0,
+      "fixed_5min": 0.42857142857142855,
+      "fixed_10min": 0.35714285714285715,
+      "adaptive": 0.4399007936507936
+    }
+  },
+  "bandwidth": {
+    "cloud_raw_bytes_per_hour": 43200,
+    "edge_bytes_per_hour": 364.24815094339624,
+    "reduction": 0.9915683298392732
+  },
+  "runtime_s": 25.458163738250732
+}

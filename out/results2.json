@@ -1,0 +1,291 @@
+{
+ "cohort": {
+  "workers": 40,
+  "days": 20,
+  "worker_hours": 7200.0,
+  "acclimatized": 30,
+  "frac_work_time_high_strain": 0.02171296296296296,
+  "share_high_strain_in_morning_shift": 0.42249466950959486,
+  "peak_ct": 39.476531637198654,
+  "wbgt_day0": {
+   "open_asphalt": {
+    "peak": 27.28725884595021,
+    "mean_shift": 24.809724462457606
+   },
+   "street_canyon": {
+    "peak": 26.291728820390155,
+    "mean_shift": 24.161119893018643
+   },
+   "shaded_arcade": {
+    "peak": 25.292756448955352,
+    "mean_shift": 23.376815081141192
+   }
+  },
+  "ta_peak": 41.8,
+  "rh_min": 8.0
+ },
+ "E1": {
+  "10": {
+   "ENV_rule (ISO 7243)": {
+    "AUROC": 0.9363815360986523,
+    "AUPRC": 0.2820707412370535,
+    "precision": 0.1375335208319707,
+    "recall": 0.9000535045478866,
+    "F1": 0.23860654458802003,
+    "false_alarm_episodes_per_hour": 0.3629411764705882,
+    "threshold": -0.9717950340425574
+   },
+   "PSI_reactive": {
+    "AUROC": 0.967583885512736,
+    "AUPRC": 0.3987357259777038,
+    "precision": 0.21579190395567185,
+    "recall": 0.9001605136436597,
+    "F1": 0.34812837544229935,
+    "false_alarm_episodes_per_hour": 0.17,
+    "threshold": 5.628545845665927
+   },
+   "ENV_ML": {
+    "AUROC": 0.9546506362260544,
+    "AUPRC": 0.3340044626702784,
+    "precision": 0.1836543080483864,
+    "recall": 0.9000535045478866,
+    "F1": 0.30506138585133197,
+    "false_alarm_episodes_per_hour": 0.22764705882352942,
+    "threshold": 0.0349070371270543
+   },
+   "PHY_ML": {
+    "AUROC": 0.9855835447333714,
+    "AUPRC": 0.6167558389025062,
+    "precision": 0.35227843859943037,
+    "recall": 0.9000535045478866,
+    "F1": 0.5063664549531922,
+    "false_alarm_episodes_per_hour": 0.1310294117647059,
+    "threshold": 0.0681169545415881
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9861846719626848,
+    "AUPRC": 0.6287379848740365,
+    "precision": 0.3693571052169331,
+    "recall": 0.9000535045478866,
+    "F1": 0.523772456954261,
+    "false_alarm_episodes_per_hour": 0.10676470588235294,
+    "threshold": 0.06564651090152947
+   },
+   "prevalence": 0.02290441176470588
+  },
+  "20": {
+   "ENV_rule (ISO 7243)": {
+    "AUROC": 0.8760987261131401,
+    "AUPRC": 0.24177045403915795,
+    "precision": 0.0369732100892997,
+    "recall": 0.900040144520273,
+    "F1": 0.07102859994139031,
+    "false_alarm_episodes_per_hour": 0.9205882352941176,
+    "threshold": -5.48830859968777
+   },
+   "PSI_reactive": {
+    "AUROC": 0.895216253222431,
+    "AUPRC": 0.19546147369863914,
+    "precision": 0.0741684172221579,
+    "recall": 0.900040144520273,
+    "F1": 0.1370436589801189,
+    "false_alarm_episodes_per_hour": 0.44882352941176473,
+    "threshold": 3.5409630075763414
+   },
+   "ENV_ML": {
+    "AUROC": 0.9366540243254758,
+    "AUPRC": 0.2872985137969413,
+    "precision": 0.13119358661146627,
+    "recall": 0.900040144520273,
+    "F1": 0.2290062690721518,
+    "false_alarm_episodes_per_hour": 0.45,
+    "threshold": 0.024150388390866393
+   },
+   "PHY_ML": {
+    "AUROC": 0.9698298924213269,
+    "AUPRC": 0.5025221581945668,
+    "precision": 0.21607555898226677,
+    "recall": 0.900040144520273,
+    "F1": 0.34848838113002256,
+    "false_alarm_episodes_per_hour": 0.3002941176470588,
+    "threshold": 0.041650771782386464
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9705456102792693,
+    "AUPRC": 0.5112975700579669,
+    "precision": 0.2165169949787563,
+    "recall": 0.9001405058209554,
+    "F1": 0.34906982174826806,
+    "false_alarm_episodes_per_hour": 0.22029411764705883,
+    "threshold": 0.0411484213590149
+   },
+   "prevalence": 0.02442156862745098
+  },
+  "30": {
+   "ENV_rule (ISO 7243)": {
+    "AUROC": 0.7694146218301802,
+    "AUPRC": 0.163090811054164,
+    "precision": 0.03070414710144685,
+    "recall": 0.9000294319631119,
+    "F1": 0.059382484303191145,
+    "false_alarm_episodes_per_hour": 0.8394117647058823,
+    "threshold": -7.034893140120197
+   },
+   "PSI_reactive": {
+    "AUROC": 0.7971747078241183,
+    "AUPRC": 0.11251370507045023,
+    "precision": 0.04102201792198036,
+    "recall": 0.9000294319631119,
+    "F1": 0.07846759811657236,
+    "false_alarm_episodes_per_hour": 0.6030882352941176,
+    "threshold": 1.938967081150113
+   },
+   "ENV_ML": {
+    "AUROC": 0.9127345620613813,
+    "AUPRC": 0.25246424252446303,
+    "precision": 0.0945010812480692,
+    "recall": 0.9003237515942313,
+    "F1": 0.1710483397481897,
+    "false_alarm_episodes_per_hour": 0.6701470588235294,
+    "threshold": 0.016661718496378913
+   },
+   "PHY_ML": {
+    "AUROC": 0.9480364377647474,
+    "AUPRC": 0.3565979908447275,
+    "precision": 0.14574628644054333,
+    "recall": 0.9000294319631119,
+    "F1": 0.25086822171784845,
+    "false_alarm_episodes_per_hour": 0.47455882352941176,
+    "threshold": 0.031602050378529895
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9483751510588223,
+    "AUPRC": 0.3634197988415983,
+    "precision": 0.1415041954590326,
+    "recall": 0.9000294319631119,
+    "F1": 0.24455848050649784,
+    "false_alarm_episodes_per_hour": 0.3589705882352941,
+    "threshold": 0.02887672305931895
+   },
+   "prevalence": 0.024982843137254903
+  }
+ },
+ "E2": {
+  "1": {
+   "PHY_ML": {
+    "AUROC": 0.9698298924213269,
+    "AUPRC": 0.5025221581945668,
+    "precision": 0.21607555898226677,
+    "recall": 0.900040144520273,
+    "F1": 0.34848838113002256,
+    "false_alarm_episodes_per_hour": 0.3002941176470588,
+    "threshold": 0.041650771782386464
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9705456102792693,
+    "AUPRC": 0.5112975700579669,
+    "precision": 0.2165169949787563,
+    "recall": 0.9001405058209554,
+    "F1": 0.34906982174826806,
+    "false_alarm_episodes_per_hour": 0.22029411764705883,
+    "threshold": 0.0411484213590149
+   }
+  },
+  "5": {
+   "PHY_ML": {
+    "AUROC": 0.9625253650078651,
+    "AUPRC": 0.441118768560434,
+    "precision": 0.18407224958949098,
+    "recall": 0.900040144520273,
+    "F1": 0.30563697089496283,
+    "false_alarm_episodes_per_hour": 0.30617647058823527,
+    "threshold": 0.038389009004017004
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9639141428341297,
+    "AUPRC": 0.45650242200972885,
+    "precision": 0.18601949802945447,
+    "recall": 0.900040144520273,
+    "F1": 0.30831643002028397,
+    "false_alarm_episodes_per_hour": 0.2561764705882353,
+    "threshold": 0.035419262109874346
+   }
+  },
+  "10": {
+   "PHY_ML": {
+    "AUROC": 0.9504278874337228,
+    "AUPRC": 0.3618720690799024,
+    "precision": 0.15364329137768645,
+    "recall": 0.9004415897230028,
+    "F1": 0.2624965256952267,
+    "false_alarm_episodes_per_hour": 0.2782352941176471,
+    "threshold": 0.03321032835587992
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9548408718017833,
+    "AUPRC": 0.38705199971796167,
+    "precision": 0.16442774672409052,
+    "recall": 0.9004415897230028,
+    "F1": 0.27807652373351516,
+    "false_alarm_episodes_per_hour": 0.2501470588235294,
+    "threshold": 0.031865051456210616
+   }
+  }
+ },
+ "E3": {
+  "1": {
+   "reports_per_hour": 60.0,
+   "AUROC": 0.9675162712759471,
+   "recall": 0.900040144520273,
+   "precision": 0.19816594851397637,
+   "false_alarm_episodes_per_hour": 0.22426470588235295,
+   "energy_rel_share0.5": 1.0,
+   "energy_rel_share1.0": 1.0,
+   "energy_rel_share2.0": 1.0
+  },
+  "5": {
+   "reports_per_hour": 12.0,
+   "AUROC": 0.9627453923009266,
+   "recall": 0.8868928141308712,
+   "precision": 0.19442916547490705,
+   "false_alarm_episodes_per_hour": 0.24779411764705883,
+   "energy_rel_share0.5": 0.7333333333333333,
+   "energy_rel_share1.0": 0.6,
+   "energy_rel_share2.0": 0.4666666666666667
+  },
+  "10": {
+   "reports_per_hour": 6.0,
+   "AUROC": 0.9545151947971403,
+   "recall": 0.8587916499397832,
+   "precision": 0.1875219144460028,
+   "false_alarm_episodes_per_hour": 0.2260294117647059,
+   "energy_rel_share0.5": 0.7,
+   "energy_rel_share1.0": 0.55,
+   "energy_rel_share2.0": 0.4
+  },
+  "adaptive": {
+   "reports_per_hour": 10.693888888888889,
+   "AUROC": 0.9648425635335172,
+   "recall": 0.889502207948615,
+   "precision": 0.19511282333516786,
+   "false_alarm_episodes_per_hour": 0.23147058823529412,
+   "energy_rel_share0.5": 0.7260771604938272,
+   "energy_rel_share1.0": 0.5891157407407408,
+   "energy_rel_share2.0": 0.45215432098765435
+  }
+ },
+ "footprint": {
+  "trees": 80,
+  "nodes": 1198,
+  "compact_bytes": 15574,
+  "pickle_kb": 103.3095703125,
+  "batch_us": 1.4253871333342734,
+  "single_ms": 0.5344802699998278
+ },
+ "bandwidth": {
+  "raw_bytes_h": 43200,
+  "edge_bytes_h": 275.6573420479303,
+  "reduction": 0.9936190430081497
+ },
+ "runtime_s": 1393.2709391117096
+}
