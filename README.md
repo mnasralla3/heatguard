@@ -22,7 +22,8 @@ Python 3.10+. Install the dependencies with `pip install -r requirements.txt`, t
 6. `python network_capacity.py` — LoRaWAN airtime and gateway capacity → `out/results_network.json`
 7. `python scenarios.py && python scen_sweep.py` — closed-loop city scenarios under the MHRSD midday ban → `out/results_scenarios.json`, `out/results_sweep.json`
 8. `python fig_network.py && python fig_scen.py` — network model and scenario figures
-9. `python export_app.py` — exports the trained model and weather into `sim_app/index.html` (interactive simulator; open in a browser)
+9. `python netsim.py && python fig_netsim.py` — packet-level LoRaWAN simulation with replayed traffic traces (delivery ratio, loss causes, alert-delivery delay) → `out/results_netsim.json`
+10. `python export_app.py` — exports the trained model and weather into `sim_app/index.html` (interactive simulator; open in a browser)
 
 All random seeds are fixed (2027); results are reproducible.
 
