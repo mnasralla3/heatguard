@@ -3,7 +3,7 @@
 Author: Moustafa M. Nasralla, Smart Systems Engineering Lab, Prince Sultan University.
 Funded by RDIA, grant 13292-psu-2023-PSNU-R-3-1-EF-.
 
-**Live simulator:** https://mnasralla3.github.io/heatguard/sim_app/
+**Live simulators:** heat-strain early warning https://mnasralla3.github.io/heatguard/sim_app/ · LoRaWAN network https://mnasralla3.github.io/heatguard/sim_app/network.html
 
 ![HeatGuard architecture](figures_src/architecture.png)
 
@@ -23,7 +23,8 @@ Python 3.10+. Install the dependencies with `pip install -r requirements.txt`, t
 7. `python scenarios.py && python scen_sweep.py` — closed-loop city scenarios under the MHRSD midday ban → `out/results_scenarios.json`, `out/results_sweep.json`
 8. `python fig_network.py && python fig_scen.py` — network model and scenario figures
 9. `python netsim.py && python fig_netsim.py` — packet-level LoRaWAN simulation with replayed traffic traces (delivery ratio, loss causes, alert-delivery delay) → `out/results_netsim.json`
-10. `python export_app.py` — exports the trained model and weather into `sim_app/index.html` (interactive simulator; open in a browser)
+10. `python export_netsim_app.py` — rebuilds the interactive network simulator `sim_app/network.html` from the traffic traces
+11. `python export_app.py` — exports the trained model and weather into `sim_app/index.html` (interactive simulator; open in a browser)
 
 All random seeds are fixed (2027); results are reproducible.
 

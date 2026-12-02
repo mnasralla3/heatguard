@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeatGuard Network Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Companion to the HeatGuard live simulator: the same console look, showing the LoRaWAN cell that carries the wearables' reports. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e6,#17130e);--panel:light-dark(#fffaf1,#211b14);--ink:light-dark(#1f1a14,#f3ebdf);--mute:light-dark(#6d6253,#b5a993);--rule:light-dark(#e3d7c3,#3a3126);--teal:light-dark(#0f7c80,#46c2c6);--alert:#d7263d;--amber:#f2a600;--slate:light-dark(#4f5d6b,#8fa0b2);--grey:light-dark(#a39a8c,#7b7266);--ground:light-dark(#efe4cf,#241d15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(16px,2.4vw,32px) max(3vw,16px)}
+h1{font:800 clamp(28px,3.6vw,44px)/1.05 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0;max-width:78ch}
+.sub a{color:var(--teal)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.clock{font:700 clamp(30px,4vw,52px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.clock small{display:block;font:500 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;margin-top:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--rule);border-radius:10px}
+.ctrl label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:4px}
+select,button,input[type=range]{font:500 15px Inter,sans-serif;color:var(--ink)}
+select{min-height:40px;padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+button{min-height:40px;padding:6px 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+button.ghost{background:transparent;color:var(--ink)}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+input[type=range]{width:150px;accent-color:var(--teal)}
+.val{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.presets{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mute)}
+.presets button{min-height:36px;padding:4px 12px;font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.card h2{font:700 17px/1.25 Archivo,sans-serif;margin:0 0 8px}
+.mapcard{position:sticky;top:12px;align-self:start}
+.card .note{font-size:13px;color:var(--mute);margin:6px 0 0}
+#mapwrap{position:relative}
+#map{width:100%;aspect-ratio:1/1;display:block;border-radius:8px;background:var(--ground)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:6px;display:none;max-width:240px;line-height:1.35}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin-top:8px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.kpi .k{font-size:12.5px;color:var(--mute);line-height:1.25}
+.kpi .v{font:700 26px/1.15 Archivo,sans-serif;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi .s{font-size:12px;color:var(--mute)}
+.right{display:flex;flex-direction:column;gap:18px}
+canvas.chart{width:100%;height:210px;display:block}
+.busy{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 70%,transparent);font:600 16px Inter;border-radius:8px}
+.foot{color:var(--mute);font-size:13px;max-width:100ch}
+@media (max-width:900px){.main{grid-template-columns:1fr}.top{grid-template-columns:1fr}.clock{text-align:left}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>HeatGuard network simulator</h1>
+      <p class="sub">One LoRaWAN gateway serving an outdoor district in Riyadh. Every wearable report of a working day is simulated: path loss, spreading factor, 8 channels, the 1% duty cycle, gateway receivers and collisions. Worker traffic is replayed from the <a href="./">HeatGuard live simulator</a>, so risk-adaptive workers report every minute only when their predicted risk is high.</p>
+    </div>
+    <div class="clock" id="clock">06:00<small id="clocksub">Shift on</small></div>
+  </div>
+  <div class="ctrl">
+    <button id="play">Play</button>
+    <button class="ghost" id="reset">Restart day</button>
+    <label>Workers per gateway <span><input type="range" id="nw" min="100" max="5000" step="100" value="1000"> <span class="val" id="nwv">1000</span></span></label>
+    <label>Wearable reporting <select id="pol"><option value="adaptive">Risk-adaptive (HeatGuard)</option><option value="1min">Fixed every 1 min</option><option value="5min">Fixed every 5 min</option></select></label>
+    <label>Day (2025) <select id="day"></select></label>
+    <label>Cell radius <select id="rad"><option value="1">1 km</option><option value="1.5">1.5 km</option><option value="2" selected>2 km</option><option value="2.5">2.5 km</option><option value="3">3 km</option></select></label>
+    <label>Speed <select id="spd"><option value="10">10 s / s</option><option value="60" selected>1 min / s</option><option value="300">5 min / s</option><option value="900">15 min / s</option></select></label>
+  </div>
+  <div class="presets">Scenarios:
+    <button class="ghost" data-p="1000,adaptive,2">Paper setting (1000 workers, adaptive)</button>
+    <button class="ghost" data-p="1000,1min,2">Same load, 1-min reporting</button>
+    <button class="ghost" data-p="3000,adaptive,2">Large district (3000 workers)</button>
+    <button class="ghost" data-p="500,adaptive,3">Sparse, far workers (3 km)</button>
+  </div>
+  <div class="main">
+    <div class="card mapcard">
+      <h2>Gateway cell: devices and live uplinks</h2>
+      <div id="mapwrap"><canvas id="map"></canvas><div id="tip"></div><div class="busy" id="busy">Simulating the day…</div></div>
+      <div class="legend">
+        <span><i style="background:var(--teal)"></i>Delivered</span><span><i style="background:var(--alert)"></i>Collision</span><span><i style="background:var(--slate)"></i>Gateway receivers busy</span><span><i style="background:var(--grey)"></i>Below sensitivity</span><span><i style="background:var(--amber)"></i>Blocked by duty cycle</span>
+      </div>
+      <div class="legend">
+        <span><b style="background:var(--alert)"></b>Worker, high risk (1 min)</span><span><b style="background:var(--amber)"></b>Medium risk (3 min)</span><span><b style="background:var(--grey)"></b>Low risk (10 min)</span><span><b style="background:var(--ink);border-radius:2px"></b>Street node</span>
+      </div>
+      <p class="note">Rings show the range of each spreading factor (SF7 inside to SF12 outside) with a 10 dB margin. Hover a device for details.</p>
+    </div>
+    <div class="right">
+      <div class="card">
+        <h2>So far today</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Reports delivered</div><div class="v" id="k_pdr">–</div><div class="s" id="k_pdrs"></div></div>
+          <div class="kpi"><div class="k">Lost to collisions</div><div class="v" id="k_col">–</div><div class="s">same channel and SF</div></div>
+          <div class="kpi"><div class="k">Blocked by duty cycle</div><div class="v" id="k_dc">–</div><div class="s">1% limit, SF11–12</div></div>
+          <div class="kpi"><div class="k">Receivers busy</div><div class="v" id="k_dm">–</div><div class="s">8 demodulators</div></div>
+          <div class="kpi"><div class="k">At-risk alert delay, median</div><div class="v" id="k_med">–</div><div class="s">report → phone</div></div>
+          <div class="kpi"><div class="k">At-risk alert delay, 99th pct.</div><div class="v" id="k_p99">–</div><div class="s" id="k_p99s">of the 20-min horizon</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Delivery through the day</h2>
+        <canvas class="chart" id="c_time"></canvas>
+        <p class="note">Share of reports delivered in each 15-min slot. Shaded: MHRSD midday ban (12:00–15:00), no outdoor work.</p>
+      </div>
+      <div class="card">
+        <h2>Alert-delivery delay (whole day)</h2>
+        <canvas class="chart" id="c_cdf"></canvas>
+        <p class="note">How long after a report is due its information reaches the supervisor's phone, including waiting for the next frame after a loss. At-risk reports only for risk-adaptive reporting. Dashed: the full simulation in the paper (1000 workers).</p>
+      </div>
+      <div class="card">
+        <h2>Delivery versus load</h2>
+        <canvas class="chart" id="c_load"></canvas>
+        <p class="note">Lines: full simulation in the paper (three days per point). Dot: this run.</p>
+      </div>
+    </div>
+  </div>
+  <p class="foot" style="margin-top:16px">Model: Okumura–Hata urban path loss at 868 MHz, 6 dB shadowing, 3 dB fading, 14 dBm, SX1276 sensitivities, 8 channels, 8 gateway demodulators, 6 dB capture between frames of the same channel and SF (different SFs orthogonal), 1% duty cycle (a blocked report is skipped and the next frame carries the newer reading). Delay adds 2–20 ms backhaul, a 200 ms network-server window, 0.5 ms edge inference and a push alert (median 0.5 s). Code: netsim.py in the repository.</p>
+</div>
+<script>
+const D = /*DATA*/null;
+(() => {
+const $ = id => document.getElementById(id);
+const probe = document.createElement('span'); probe.style.display = 'none'; document.body.appendChild(probe);
+const _cc = {}; let _ccT = 0;
+const css = v => { const now = performance.now(); if (now - _ccT > 1000) { for (const k in _cc) delete _cc[k]; _ccT = now; } if (!(v in _cc)) { probe.style.color = `var(${v})`; _cc[v] = getComputedStyle(probe).color; } return _cc[v]; };
+// ---------------------------------------------------------------- radio model (same as netsim.py)
+const SENS = {7: -123, 8: -126, 9: -129, 10: -132, 11: -134.5, 12: -137}, SFS = [7, 8, 9, 10, 11, 12];
+const P_TX = 14, SHADOW = 6, FADE = 3, MARGIN = 10, CAPTURE = 6, CH = 8, DEMODS = 8, DUTY = 0.01, MAC = 13;
+const lf = Math.log10(868), aH = (1.1 * lf - 0.7) * 1.5 - (1.56 * lf - 0.8);
+const hata = d => 69.55 + 26.16 * lf - 13.82 * Math.log10(30) - aH + (44.9 - 6.55 * Math.log10(30)) * Math.log10(d);
+const toa = (pl, sf) => { const de = sf >= 11 ? 1 : 0, ts = 2 ** sf / 125e3; const n = 8 + Math.max(Math.ceil((8 * pl - 4 * sf + 28 + 16) / (4 * (sf - 2 * de))) * 5, 0); return (12.25 + n) * ts; };
+const AIR_W = {}, AIR_S = {}; SFS.forEach(s => { AIR_W[s] = toa(7 + MAC, s); AIR_S[s] = toa(12 + MAC, s); });
+const ringKm = {}; SFS.forEach(s => ringKm[s] = 10 ** ((P_TX - SENS[s] - MARGIN - hata(1)) / (44.9 - 6.55 * Math.log10(30))));
+function rng(seed) { let a = seed >>> 0; const u = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; let sp = null; u.n = () => { if (sp !== null) { const v = sp; sp = null; return v; } let x, y, r; do { x = 2 * u() - 1; y = 2 * u() - 1; r = x * x + y * y; } while (!r || r >= 1); const f = Math.sqrt(-2 * Math.log(r) / r); sp = y * f; return x * f; }; return u; }
+// ---------------------------------------------------------------- decode traces
+const TR = D.traces.map(s => { const m = [], t = []; for (let i = 0; i < s.length; i += 3) { m.push(parseInt(s.substr(i, 2), 36)); t.push(s[i + 2] === 'a' ? 10 : +s[i + 2]); } return {m, t}; });
+const ON = new Uint8Array(720); for (const [a, b] of D.on) for (let i = a; i < b; i++) ON[i] = 1;
+D.dates.forEach((d, i) => $('day').add(new Option(d, i)));
+$('day').value = String(D.hot_day);
+// ---------------------------------------------------------------- simulate one day
+let S = null;
+function simulate(N, pol, cal, R) {
+  const r = rng(2027 + N * 7 + cal * 131 + Math.round(R * 10) + (pol === '1min' ? 1 : pol === '5min' ? 2 : 3));
+  const pool = D.day.map((d, i) => d === cal ? i : -1).filter(i => i >= 0);
+  const NS = Math.max(10, Math.floor(N / 25)), ND = N + NS;
+  const dx = new Float32Array(ND), dy = new Float32Array(ND), dkm = new Float32Array(ND), sf = new Uint8Array(ND), pm = new Float32Array(ND);
+  for (let j = 0; j < ND; j++) {
+    const rr = Math.max(0.05, R * Math.sqrt(r())), th = r() * 2 * Math.PI; dx[j] = rr * Math.cos(th); dy[j] = rr * Math.sin(th); dkm[j] = rr;
+    pm[j] = P_TX - hata(rr) + SHADOW * r.n(); sf[j] = 12; for (const s of SFS) if (pm[j] >= SENS[s] + MARGIN) { sf[j] = s; break; }
+  }
+  // frames, generated device by device in time order
+  const st = [], dv = [], tier = [], tx = [];
+  const dStart = new Int32Array(ND + 1);
+  for (let j = 0; j < ND; j++) {
+    dStart[j] = st.length;
+    const isW = j < N, gap = (isW ? AIR_W[sf[j]] : AIR_S[sf[j]]) / DUTY;
+    let mins, tiers;
+    if (!isW) { mins = Array.from({length: 720}, (_, i) => i); tiers = null; }
+    else if (pol === 'adaptive') { const tr = TR[pool[Math.floor(r() * pool.length)]]; mins = tr.m; tiers = tr.t; }
+    else { const per = pol === '1min' ? 1 : 5, ph = Math.floor(r() * per); mins = []; for (let i = 0; i < 720; i++) if (ON[i] && (i - ph) % per === 0) mins.push(i); tiers = null; }
+    const jit = r() * 60; let last = -1e18;
+    for (let k = 0; k < mins.length; k++) {
+      const t = mins[k] * 60 + jit; st.push(t); dv.push(j); tier.push(tiers ? tiers[k] : (isW ? (pol === '1min' ? 1 : 5) : 0));
+      if (t >= last + gap) { tx.push(1); last = t; } else tx.push(0);
+    }
+  }
+  dStart[ND] = st.length;
+  const n = st.length, ST = Float64Array.from(st), DV = Int32Array.from(dv), TI = Int8Array.from(tier), TX = Uint8Array.from(tx);
+  const AIR = new Float32Array(n), EN = new Float64Array(n), PR = new Float32Array(n), CHN = new Uint8Array(n), OUT = new Uint8Array(n); // OUT: 0 ok,1 blocked,2 sens,3 demod,4 collision
+  const X = []; for (let i = 0; i < n; i++) if (TX[i]) X.push(i); else OUT[i] = 1;
+  for (const i of X) { const j = DV[i]; AIR[i] = j < N ? AIR_W[sf[j]] : AIR_S[sf[j]]; EN[i] = ST[i] + AIR[i]; PR[i] = pm[j] + FADE * r.n(); CHN[i] = Math.floor(r() * CH); }
+  const Xs = Uint32Array.from(X).sort((a, b) => ST[a] - ST[b]);
+  const ends = Float64Array.from(X.map(i => EN[i])).sort();
+  let e = 0; const demodOk = new Uint8Array(n);
+  for (let k = 0; k < Xs.length; k++) { const s = ST[Xs[k]]; while (e < ends.length && ends[e] <= s) e++; demodOk[Xs[k]] = (k - e) < DEMODS ? 1 : 0; }
+  const key = i => (sf[DV[i]] * 100 + CHN[i]) * 1e5 + ST[i];
+  const Ks = Uint32Array.from(X).sort((a, b) => key(a) - key(b));
+  const intf = new Float64Array(n), plin = i => 10 ** (PR[i] / 10);
+  for (let a = 0; a < Ks.length; a++) {
+    const i = Ks[a], gi = sf[DV[i]] * 100 + CHN[i];
+    for (let b = a + 1; b < Ks.length; b++) { const j = Ks[b]; if (sf[DV[j]] * 100 + CHN[j] !== gi || ST[j] >= EN[i]) break; intf[i] += plin(j); intf[j] += plin(i); }
+  }
+  for (const i of X) {
+    if (PR[i] < SENS[sf[DV[i]]]) OUT[i] = 2; else if (!demodOk[i]) OUT[i] = 3;
+    else if (intf[i] > 0 && 10 * Math.log10(plin(i) / intf[i]) < CAPTURE) OUT[i] = 4; else OUT[i] = 0;
+  }
+  // alert-delivery delay per worker report
+  const DL = new Float32Array(n).fill(NaN);
+  const sig = (Math.log(2) - Math.log(0.5)) / 1.645;
+  for (let j = 0; j < N; j++) { let nx = -1; for (let i = dStart[j + 1] - 1; i >= dStart[j]; i--) { if (OUT[i] === 0) nx = i; if (nx >= 0) DL[i] = ST[nx] - ST[i] + AIR[nx] + (0.002 + 0.018 * r()) + 0.2 + 0.00053 + Math.exp(Math.log(0.5) + sig * r.n()); } }
+  // index of worker frames by time
+  const W = []; for (let i = 0; i < dStart[N]; i++) W.push(i); const Wt = Uint32Array.from(W).sort((a, b) => ST[a] - ST[b]);
+  const atRisk = i => pol === 'adaptive' ? TI[i] === 1 : true;
+  const cum = {n: new Int32Array(Wt.length + 1), c: [0, 1, 2, 3, 4].map(() => new Int32Array(Wt.length + 1))};
+  for (let k = 0; k < Wt.length; k++) { cum.n[k + 1] = cum.n[k] + 1; for (let c = 0; c < 5; c++) cum.c[c][k + 1] = cum.c[c][k] + (OUT[Wt[k]] === c ? 1 : 0); }
+  const dl = []; for (let i = 0; i < dStart[N]; i++) if (atRisk(i) && !isNaN(DL[i])) dl.push(DL[i]);
+  const dlT = []; for (const i of Wt) if (atRisk(i) && !isNaN(DL[i])) dlT.push([ST[i], DL[i]]);
+  const bins = Array.from({length: 48}, () => [0, 0]); for (const i of Wt) { const b = Math.floor(ST[i] / 900); if (b < 48) { bins[b][1]++; if (OUT[i] === 0) bins[b][0]++; } }
+  const nLost = Array.from({length: n}); // not used
+  return {N, NS, ND, pol, R, dx, dy, dkm, sf, pm, ST, DV, TI, OUT, AIR, DL, dStart, Wt, Xs, cum, dl: Float32Array.from(dl).sort(), dlT, bins, n};
+}
+// ---------------------------------------------------------------- drawing
+const map = $('map'), mctx = map.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+function sizeCanvas(c) { dpr = window.devicePixelRatio || 1; const r = c.getBoundingClientRect(); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [r.width, r.height]; }
+function px(S, j) { const sc = (Math.min(W, H) / 2 - 18) / S.R; return [W / 2 + S.dx[j] * sc, H / 2 + S.dy[j] * sc]; }
+const OC = () => [css('--teal'), css('--amber'), css('--grey'), css('--slate'), css('--alert')];
+function tierAt(S, j, t) { let lo = S.dStart[j], hi = S.dStart[j + 1] - 1, b = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (S.ST[m] <= t) { b = m; lo = m + 1; } else hi = m - 1; } return b < 0 ? 10 : S.TI[b]; }
+function drawMap(t, spd) {
+  [W, H] = [map.clientWidth, map.clientHeight];
+  const g = mctx; g.clearRect(0, 0, W, H);
+  const sc = (Math.min(W, H) / 2 - 18) / S.R, cx = W / 2, cy = H / 2;
+  // SF rings
+  const ramp = ['#0f7c80', '#3a9a8c', '#8bb37c', '#d9b25c', '#e4874a', '#c8553d'];
+  const cAl = css('--alert'), cAm = css('--amber'), cGr = css('--grey'), cInk = css('--ink');
+  for (let k = SFS.length - 1; k >= 0; k--) { const rk = Math.min(ringKm[SFS[k]], S.R * 1.02); g.beginPath(); g.arc(cx, cy, rk * sc, 0, 7); g.fillStyle = ramp[k] + '22'; g.fill(); g.strokeStyle = ramp[k] + '88'; g.lineWidth = 1; g.stroke(); if (ringKm[SFS[k]] < S.R) { g.fillStyle = css('--mute'); g.font = '600 11px Inter'; g.fillText('SF' + SFS[k], cx + rk * sc * 0.707 + 3, cy - rk * sc * 0.707 - 3); } }
+  g.beginPath(); g.arc(cx, cy, S.R * sc, 0, 7); g.strokeStyle = css('--rule'); g.lineWidth = 1.5; g.setLineDash([5, 5]); g.stroke(); g.setLineDash([]);
+  // grid streets hint
+  g.strokeStyle = css('--rule'); g.lineWidth = 1; g.globalAlpha = 0.35; for (let k = -6; k <= 6; k++) { const o = k * Math.min(W, H) / 13; g.beginPath(); g.moveTo(cx + o, 0); g.lineTo(cx + o, H); g.moveTo(0, cy + o); g.lineTo(W, cy + o); g.stroke(); } g.globalAlpha = 1;
+  // devices
+  const big = S.ND < 1500, rDot = big ? 3 : (S.ND < 3500 ? 2.2 : 1.6);
+  for (let j = 0; j < S.ND; j++) {
+    const [x, y] = px(S, j);
+    if (j >= S.N) { g.fillStyle = cInk; g.fillRect(x - 2.5, y - 2.5, 5, 5); continue; }
+    const ti = S.pol === 'adaptive' ? tierAt(S, j, t) : (S.pol === '1min' ? 1 : 10);
+    g.fillStyle = ti === 1 ? cAl : ti === 3 ? cAm : cGr;
+    g.beginPath(); g.arc(x, y, rDot, 0, 7); g.fill();
+  }
+  // uplinks started in the last window
+  const win = Math.max(spd * 0.7, 2), C = OC();
+  let lo = 0, hi = S.Wt.length; while (lo < hi) { const m = (lo + hi) >> 1; if (S.ST[S.Wt[m]] < t - win) lo = m + 1; else hi = m; }
+  let shown = 0;
+  for (let k = lo; k < S.Wt.length && S.ST[S.Wt[k]] <= t; k++) {
+    if (++shown > 600) break;
+    const i = S.Wt[k], [x, y] = px(S, S.DV[i]), age = (t - S.ST[i]) / win, o = S.OUT[i];
+    g.globalAlpha = Math.max(0.12, 1 - age);
+    if (o === 1) { g.strokeStyle = C[1]; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 4, y - 4); g.lineTo(x + 4, y + 4); g.moveTo(x + 4, y - 4); g.lineTo(x - 4, y + 4); g.stroke(); continue; }
+    const col = o === 0 ? C[0] : o === 2 ? C[2] : o === 3 ? C[3] : C[4];
+    g.strokeStyle = col; g.lineWidth = o === 0 ? 1.4 : 2;
+    const f = o === 0 ? 1 : 0.55;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (cx - x) * f, y + (cy - y) * f); g.stroke();
+    if (o === 4 || o === 3) { const ex = x + (cx - x) * f, ey = y + (cy - y) * f; g.beginPath(); g.arc(ex, ey, 4, 0, 7); g.fillStyle = col; g.fill(); }
+  }
+  g.globalAlpha = 1;
+  // gateway mast
+  g.strokeStyle = css('--ink'); g.lineWidth = 2; g.beginPath(); g.moveTo(cx - 8, cy + 10); g.lineTo(cx, cy - 22); g.lineTo(cx + 8, cy + 10); g.moveTo(cx - 5, cy); g.lineTo(cx + 5, cy); g.stroke();
+  g.strokeStyle = css('--teal'); for (let k = 1; k <= 2; k++) { g.beginPath(); g.arc(cx, cy - 22, 6 * k, -2.4, -0.74); g.stroke(); }
+  g.fillStyle = css('--ink'); g.font = '700 12px Inter'; g.textAlign = 'center'; g.fillText('LoRaWAN gateway', cx, cy + 26); g.textAlign = 'left';
+  g.fillStyle = css('--mute'); g.font = '500 11px Inter'; g.fillText(`${S.R} km`, cx + S.R * sc - 30, cy + 14);
+}
+function axes(g, w, h, pad, xl, yl) { g.strokeStyle = css('--rule'); g.lineWidth = 1; g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, h - pad.b); g.lineTo(w - pad.r, h - pad.b); g.stroke(); g.fillStyle = css('--mute'); g.font = '500 11px Inter'; }
+function drawTime(t) {
+  const c = $('c_time'), [w, h] = sizeCanvas(c), g = c.getContext('2d'), p = {l: 40, r: 10, t: 10, b: 26};
+  const X = m => p.l + (w - p.l - p.r) * m / 720, Y = v => h - p.b - (h - p.t - p.b) * v;
+  g.fillStyle = css('--rule'); g.globalAlpha = .6; g.fillRect(X(360), p.t, X(540) - X(360), h - p.t - p.b); g.globalAlpha = 1;
+  axes(g, w, h, p);
+  for (const v of [0, .5, .9, 1]) { g.fillText((v * 100) + '%', 4, Y(v) + 4); g.strokeStyle = css('--rule'); g.globalAlpha = v === .9 ? 1 : .5; g.setLineDash(v === .9 ? [4, 4] : []); g.beginPath(); g.moveTo(p.l, Y(v)); g.lineTo(w - p.r, Y(v)); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+  for (let hh = 6; hh <= 18; hh += 2) g.fillText(String(hh).padStart(2, '0') + ':00', X((hh - 6) * 60) - 14, h - 8);
+  g.strokeStyle = css('--teal'); g.lineWidth = 2; g.beginPath(); let st = false;
+  S.bins.forEach(([ok, tot], b) => { if (b * 900 > t || !tot) { st = false; return; } const x = X(b * 15 + 7.5), y = Y(ok / tot); if (!st) { g.moveTo(x, y); st = true; } else g.lineTo(x, y); }); g.stroke();
+  g.strokeStyle = css('--ink'); g.globalAlpha = .6; g.beginPath(); g.moveTo(X(t / 60), p.t); g.lineTo(X(t / 60), h - p.b); g.stroke(); g.globalAlpha = 1;
+}
+function drawCDF() {
+  const c = $('c_cdf'), [w, h] = sizeCanvas(c), g = c.getContext('2d'), p = {l: 40, r: 10, t: 10, b: 26};
+  const lx0 = Math.log10(0.3), lx1 = Math.log10(3000), X = v => p.l + (w - p.l - p.r) * (Math.log10(v) - lx0) / (lx1 - lx0), Y = v => h - p.b - (h - p.t - p.b) * v;
+  axes(g, w, h, p); for (const v of [0, .5, 1]) g.fillText((v * 100) + '%', 4, Y(v) + 4);
+  for (const [v, l] of [[1, '1 s'], [10, '10 s'], [60, '1 min'], [300, '5 min'], [1200, '20 min']]) { g.fillText(l, X(v) - 10, h - 8); g.strokeStyle = css('--rule'); g.globalAlpha = .5; g.beginPath(); g.moveTo(X(v), p.t); g.lineTo(X(v), h - p.b); g.stroke(); g.globalAlpha = 1; }
+  g.strokeStyle = css('--alert'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(X(1200), p.t); g.lineTo(X(1200), h - p.b); g.stroke(); g.setLineDash([]);
+  const ref = D.ref_cdf[S.pol]; g.strokeStyle = css('--mute'); g.setLineDash([5, 4]); g.lineWidth = 1.4; g.beginPath(); ref.x.forEach((x, k) => { if (x < 0.3) return; const X_ = X(x), Y_ = Y(ref.y[k]); k ? g.lineTo(X_, Y_) : g.moveTo(X_, Y_); }); g.stroke(); g.setLineDash([]);
+  const d = S.dl; if (!d.length) return; g.strokeStyle = css('--teal'); g.lineWidth = 2.2; g.beginPath(); let first = true;
+  for (let k = 0; k <= 200; k++) { const v = 10 ** (lx0 + (lx1 - lx0) * k / 200); let lo = 0, hi = d.length; while (lo < hi) { const m = (lo + hi) >> 1; if (d[m] <= v) lo = m + 1; else hi = m; } const y = Y(lo / d.length); first ? (g.moveTo(X(v), y), first = false) : g.lineTo(X(v), y); }
+  g.stroke();
+}
+function drawLoad() {
+  const c = $('c_load'), [w, h] = sizeCanvas(c), g = c.getContext('2d'), p = {l: 40, r: 10, t: 10, b: 26};
+  const lx0 = Math.log10(100), lx1 = Math.log10(5000), X = v => p.l + (w - p.l - p.r) * (Math.log10(v) - lx0) / (lx1 - lx0), Y = v => h - p.b - (h - p.t - p.b) * v;
+  axes(g, w, h, p); for (const v of [0, .5, .9, 1]) g.fillText((v * 100) + '%', 4, Y(v) + 4);
+  for (const v of [100, 250, 500, 1000, 2000, 5000]) g.fillText(v >= 1000 ? v / 1000 + 'k' : v, X(v) - 8, h - 8);
+  g.strokeStyle = css('--rule'); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(p.l, Y(.9)); g.lineTo(w - p.r, Y(.9)); g.stroke(); g.setLineDash([]);
+  const cols = {'1min': css('--alert'), '5min': css('--grey'), adaptive: css('--teal')}, labs = {'1min': 'Fixed 1 min', '5min': 'Fixed 5 min', adaptive: 'Risk-adaptive'};
+  let ly = h - p.b - 52;
+  for (const k of ['1min', '5min', 'adaptive']) {
+    const R = D.ref_pdr[k], Ns = Object.keys(R).map(Number).sort((a, b) => a - b);
+    g.strokeStyle = cols[k]; g.lineWidth = k === S.pol ? 2.4 : 1.3; g.globalAlpha = k === S.pol ? 1 : .55; g.beginPath(); Ns.forEach((n, i) => { const x = X(n), y = Y(R[n]); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = cols[k]; g.fillRect(p.l + 10, ly, 12, 3); g.fillStyle = css('--mute'); g.fillText(labs[k], p.l + 26, ly + 5); ly += 15;
+  }
+  const tot = S.cum.n[S.cum.n.length - 1], ok = S.cum.c[0][S.cum.n.length - 1];
+  g.fillStyle = css('--ink'); g.strokeStyle = css('--panel'); g.lineWidth = 2; g.beginPath(); g.arc(X(S.N), Y(ok / tot), 6, 0, 7); g.fill(); g.stroke();
+}
+// ---------------------------------------------------------------- KPIs
+const fmtD = v => v < 60 ? v.toFixed(1) + ' s' : (v / 60).toFixed(1) + ' min';
+function kpis(t) {
+  let lo = 0, hi = S.Wt.length; while (lo < hi) { const m = (lo + hi) >> 1; if (S.ST[S.Wt[m]] <= t) lo = m + 1; else hi = m; }
+  const n = S.cum.n[lo];
+  const pc = c => n ? (100 * S.cum.c[c][lo] / n) : 0;
+  $('k_pdr').textContent = n ? pc(0).toFixed(1) + '%' : '–'; $('k_pdrs').textContent = n ? `${S.cum.c[0][lo].toLocaleString()} of ${n.toLocaleString()} reports` : 'no reports yet';
+  $('k_col').textContent = n ? pc(4).toFixed(1) + '%' : '–'; $('k_dc').textContent = n ? pc(1).toFixed(1) + '%' : '–'; $('k_dm').textContent = n ? pc(3).toFixed(1) + '%' : '–';
+  const d = []; for (const [s, v] of S.dlT) { if (s > t) break; d.push(v); }
+  if (d.length > 5) { d.sort((a, b) => a - b); const q = f => d[Math.min(d.length - 1, Math.floor(f * d.length))]; $('k_med').textContent = fmtD(q(.5)); $('k_p99').textContent = fmtD(q(.99)); $('k_p99s').textContent = `${Math.round(100 * q(.99) / 1200)}% of the 20-min horizon`; }
+  else { $('k_med').textContent = '–'; $('k_p99').textContent = '–'; $('k_p99s').textContent = 'no at-risk reports yet'; }
+  const mm = 360 + Math.floor(t / 60); $('clock').firstChild.textContent = String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0');
+  const m = Math.floor(t / 60); $('clocksub').textContent = (m >= 360 && m < 540 ? 'Midday ban: no outdoor work' : 'Shift on') + ` · ${S.N.toLocaleString()} workers · ${S.NS} street nodes`;
+}
+// ---------------------------------------------------------------- loop
+let t = 0, playing = false, lastTs = 0, kTimer = 0;
+function frame(ts) {
+  if (!S) { requestAnimationFrame(frame); return; }
+  const spd = +$('spd').value;
+  if (playing) { const dt = Math.min(0.1, (ts - lastTs) / 1000); t = Math.min(43199, t + dt * spd); if (t >= 43199) { playing = false; $('play').textContent = 'Play'; } }
+  lastTs = ts;
+  drawMap(t, spd);
+  if (ts - kTimer > 250) { kTimer = ts; kpis(t); drawTime(t); }
+  requestAnimationFrame(frame);
+}
+function rerun() {
+  $('busy').style.display = 'flex'; $('play').disabled = true;
+  setTimeout(() => {
+    S = simulate(+$('nw').value, $('pol').value, +$('day').value, +$('rad').value);
+    t = 0; [W, H] = sizeCanvas(map); drawCDF(); drawLoad(); kpis(0); drawTime(0);
+    $('busy').style.display = 'none'; $('play').disabled = false;
+  }, 30);
+}
+$('play').onclick = () => { playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; };
+$('reset').onclick = () => { t = 0; };
+$('nw').oninput = () => $('nwv').textContent = $('nw').value;
+for (const id of ['nw', 'pol', 'day', 'rad']) $(id).onchange = rerun;
+document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const [n, p, r] = b.dataset.p.split(','); $('nw').value = n; $('nwv').textContent = n; $('pol').value = p; $('rad').value = r; rerun(); playing = true; $('play').textContent = 'Pause'; });
+// hover
+map.addEventListener('mousemove', ev => {
+  if (!S) return; const r = map.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top; let best = -1, bd = 64;
+  for (let j = 0; j < S.ND; j++) { const [x, y] = px(S, j), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; best = j; } }
+  const tip = $('tip'); if (best < 0) { tip.style.display = 'none'; return; }
+  let ok = 0, tot = 0; for (let i = S.dStart[best]; i < S.dStart[best + 1] && S.ST[i] <= t; i++) { tot++; if (S.OUT[i] === 0) ok++; }
+  const isW = best < S.N, s = S.sf[best];
+  tip.innerHTML = `<b>${isW ? 'Worker wearable' : 'Street node (WBGT)'}</b><br>${S.dkm[best].toFixed(2)} km from gateway · SF${s}<br>Frame airtime ${(1000 * (isW ? AIR_W[s] : AIR_S[s])).toFixed(0)} ms<br>Delivered so far: ${ok} of ${tot}` + (isW && S.pol === 'adaptive' ? `<br>Reporting every ${tierAt(S, best, t)} min now` : '');
+  tip.style.display = 'block'; tip.style.left = Math.min(mx + 14, r.width - 250) + 'px'; tip.style.top = (my + 14) + 'px';
+});
+map.addEventListener('mouseleave', () => $('tip').style.display = 'none');
+window.addEventListener('resize', () => { if (S) { [W, H] = sizeCanvas(map); drawCDF(); drawLoad(); drawTime(t); } });
+rerun(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
