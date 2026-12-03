@@ -19,6 +19,22 @@ for d in days0:
     m = d["on"].copy(); m[-30:] = False
     Xa.append(F[m]); Ya.append(ex.label_h(d, H)[m])
 clf = ex.model().fit(np.vstack(Xa), np.concatenate(Ya))
+def _fast(clf):
+    """Exact single-row predict_proba for the fitted HistGradientBoosting model (walks its 80 trees directly)."""
+    trees = [p[0].nodes for p in clf._predictors]; base = float(np.ravel(clf._baseline_prediction)[0])
+    tr = [(t["feature_idx"].tolist(), t["num_threshold"].tolist(), t["left"].tolist(), t["right"].tolist(),
+           t["is_leaf"].tolist(), t["value"].tolist(), t["missing_go_to_left"].tolist()) for t in trees]
+    def prob(x):
+        raw = base
+        for fi, th, le, ri, leaf, val, mg in tr:
+            k = 0
+            while not leaf[k]:
+                v = x[fi[k]]
+                k = (le[k] if mg[k] else ri[k]) if v != v else (le[k] if v <= th[k] else ri[k])
+            raw += val[k]
+        return 1.0 / (1.0 + np.exp(-raw))
+    return prob
+PROB = _fast(clf)
 THR = json.load(open(f"{OUT}/results2.json"))["E1"]["20"]["HeatGuard (fused)"]["threshold"]
 B0, B1, B2, SG = -7887.1, 384.4286, -4.5714, 18.88
 
@@ -34,16 +50,19 @@ def plan_day(rng, prof):
     return blocks
 
 
-def run_day(prof, plan, noise, cache, wx, policy, thr, ban):
+def run_day(prof, plan, noise, cache, wx, policy, thr, ban, comply=1.0, delay=0, crng=None):
+    """comply: probability that a worker acts on an alert; delay: minutes between alert and the start of the break."""
     h = MINUTES / 60
     on = ((h >= 6) & (h < ban[0])) | ((h >= ban[1]) & (h < 18))
     bi, left = 0, plan[0][0]
     x, hrl = prof["ct0"], prof["hr0"]
     kfx, kfv = 37.1, 0.0
     hist_wb, hist_hr, hist_ct, hist_act = [], [], [], []
-    expo = 0.0; brk = 0; last_brk = -99; hr0e_buf = []
-    out = dict(strain=0, ct385=0, work=0, onmin=0, breaks=0, ctmax=0.0)
+    expo = 0.0; brk = 0; last_brk = -99; hr0e_buf = []; pend = -1
+    out = dict(strain=0, ct385=0, work=0, onmin=0, breaks=0, ctmax=0.0, ignored=0)
     for i in range(n):
+        if pend == i:
+            brk = BREAK if on[i] else 0; pend = -1
         if on[i]:
             if brk > 0:
                 M, site = 120.0, "shaded_arcade"; brk -= 1
@@ -73,15 +92,21 @@ def run_day(prof, plan, noise, cache, wx, policy, thr, ban):
         hr5 = np.mean(hist_hr[-5:]); hr5b = np.mean(hist_hr[max(0, len(hist_hr) - 15):max(1, len(hist_hr) - 10)])
         lim = sim.iso7243_limit(min(520, max(105, 105 + 330 * act)))
         alert = False
-        if on[i] and brk == 0 and i - last_brk >= BREAK + GAP:
+        if on[i] and brk == 0 and pend < 0 and i - last_brk >= BREAK + GAP:
             if policy == "iso":
                 alert = wb - lim > 0 and M > 130
             elif policy == "heatguard":
                 feat = [wb, wb - hist_wb[max(0, len(hist_wb) - 11)], wb - lim, expo, hr5, hr5 - hr5b, tsk, kfx,
                         kfx - hist_ct[max(0, len(hist_ct) - 11)], act, np.mean(hist_act[-15:]),
                         5 * (kfx - 37.0) / 2.5 + 5 * (hr5 - hr0e) / (180 - hr0e)]
-                alert = clf.predict_proba(np.array(feat)[None])[0, 1] >= thr and M > 130
-        if alert: brk = BREAK; last_brk = i; out["breaks"] += 1
+                alert = PROB(feat) >= thr and M > 130
+        if alert:
+            if crng is not None and crng.random() >= comply:
+                out["ignored"] += 1; last_brk = i - BREAK      # alert ignored: may fire again after GAP minutes
+            elif delay > 0:
+                pend = i + delay; last_brk = i + delay; out["breaks"] += 1
+            else:
+                brk = BREAK; last_brk = i; out["breaks"] += 1
         if on[i]:
             out["onmin"] += 1; out["work"] += int(M > 130 and brk == 0)
             out["strain"] += int(psi >= 7); out["ct385"] += int(x >= 38.5)
@@ -118,17 +143,18 @@ def scenario(name, days_idx, unaccl_share, policies, seed=5):
     return summ
 
 
-R = sim.real_days(); tmax = R["temperature_2m"].max(1)
-typical = np.linspace(0, 61, 12).round().astype(int)
-hottest = np.argsort(tmax)[-8:]
-BAN = (12, 15); STRICT = (11, 16)
-POL = {"Ban only (MHRSD 12:00-15:00)": ("none", None, BAN),
-       "Ban + ISO 7243 work-rest": ("iso", None, BAN),
-       "Ban + HeatGuard alerts": ("heatguard", THR, BAN),
-       "Stricter ban 11:00-16:00 (hypothetical)": ("none", None, STRICT)}
-out = dict(threshold=THR, break_min=BREAK, scenarios={})
-out["scenarios"]["A_typical_30pct_unaccl"] = scenario("A", typical, 0.30, POL)
-out["scenarios"]["B_hottest_30pct_unaccl"] = scenario("B", hottest, 0.30, POL)
-out["scenarios"]["C_hottest_70pct_unaccl"] = scenario("C", hottest, 0.70, POL)
-out["days"] = dict(typical=typical.tolist(), hottest=sorted(hottest.tolist()))
-json.dump(out, open(f"{OUT}/results_scenarios.json", "w"), indent=1)
+if __name__ == "__main__":
+    R = sim.real_days(); tmax = R["temperature_2m"].max(1)
+    typical = np.linspace(0, 61, 12).round().astype(int)
+    hottest = np.argsort(tmax)[-8:]
+    BAN = (12, 15); STRICT = (11, 16)
+    POL = {"Ban only (MHRSD 12:00-15:00)": ("none", None, BAN),
+           "Ban + ISO 7243 work-rest": ("iso", None, BAN),
+           "Ban + HeatGuard alerts": ("heatguard", THR, BAN),
+           "Stricter ban 11:00-16:00 (hypothetical)": ("none", None, STRICT)}
+    out = dict(threshold=THR, break_min=BREAK, scenarios={})
+    out["scenarios"]["A_typical_30pct_unaccl"] = scenario("A", typical, 0.30, POL)
+    out["scenarios"]["B_hottest_30pct_unaccl"] = scenario("B", hottest, 0.30, POL)
+    out["scenarios"]["C_hottest_70pct_unaccl"] = scenario("C", hottest, 0.70, POL)
+    out["days"] = dict(typical=typical.tolist(), hottest=sorted(hottest.tolist()))
+    json.dump(out, open(f"{OUT}/results_scenarios.json", "w"), indent=1)

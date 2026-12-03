@@ -28,6 +28,11 @@ Python 3.10+. Install the dependencies with `pip install -r requirements.txt`, t
 
 All random seeds are fixed (2027); results are reproducible.
 
+### Additional analyses (robustness and new method)
+- `python prospie_fusion.py` — where fusion helps on the real trials: gain by horizon (10/20/30 min), early exposure, false alarms at 90% recall, participant-level bootstrap CIs → `out/results_fusion.json`
+- `python netsim2.py` — extended network simulation over all 20 real days: duty-cycle-aware reporting, 1/2/4 gateways, path-loss and shadowing variants, inter-SF interference (Croce et al. 2018 SIR matrix), latency sensitivity → `out/results_netsim2.json`
+- `python scen_compliance.py` — closed-loop scenarios with partial compliance (50–100%) and delayed breaks (5–10 min) → `out/results_compliance.json`
+
 ## Repository contents
 - `sim.py` — simulator core (weather, WBGT, worker physiology, Kalman filter, features)
 - `out/` — result files used for the tables and figures in the paper
