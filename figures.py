@@ -84,14 +84,19 @@ ax.plot([0, 1], [0, 1], color="#cccccc", lw=0.8)
 ax.set_xlabel("False-positive rate"); ax.set_ylabel("True-positive rate"); ax.legend(fontsize=6.6, loc="lower right", title="AUROC", title_fontsize=7)
 fig.tight_layout(); fig.savefig(f"{OUT}/fig4_roc.png", bbox_inches="tight"); plt.close(fig)
 
-# ---- Fig 5 policy trade-off
-fig, ax = plt.subplots(figsize=(3.5, 3.0))
-E3 = r["E3"]; pts = [("1", "Fixed 1 min"), ("5", "Fixed 5 min"), ("10", "Fixed 10 min")]
+# ---- Fig 5 policy trade-off (recall with worker-bootstrap 95% CI)
+fig, ax = plt.subplots(figsize=(3.8, 3.1))
+E3 = r["E3"]; pts = [("1", "1 min"), ("3", "3 min"), ("5", "5 min"), ("10", "10 min")]
+def yerr(k): v = E3[k]; return [[100 * (v["recall"] - v["ci"]["recall"][0])], [100 * (v["ci"]["recall"][1] - v["recall"])]]
 xs = [E3[k]["reports_per_hour"] for k, _ in pts]; ys = [100 * E3[k]["recall"] for k, _ in pts]
-o = np.argsort(xs); ax.plot(np.array(xs)[o], np.array(ys)[o], color=GRAY, lw=1, ls="--", marker="o", ms=6, label="Fixed-rate policies")
-for (k, l), x, y in zip(pts, xs, ys): ax.annotate(l, (x, y), xytext=(6, -11) if k == "5" else (5, 3), textcoords="offset points", fontsize=7)
-a = E3["adaptive"]; ax.plot(a["reports_per_hour"], 100 * a["recall"], marker="D", ms=8, color=C[0], ls="none", label="Risk-adaptive (HeatGuard)")
-ax.annotate("Risk-adaptive", (a["reports_per_hour"], 100 * a["recall"]), xytext=(8, 6), ha="left", textcoords="offset points", fontsize=7, color=INK)
-ax.set_xlabel("Wearable reports per worker-hour"); ax.set_ylabel("Recall at fixed threshold (%)"); ax.legend(fontsize=7, loc="lower right")
+ax.plot(xs, ys, color=GRAY, lw=1, ls="--", zorder=1)
+for (k, l), x, y in zip(pts, xs, ys):
+    ax.errorbar(x, y, yerr=yerr(k), fmt="o", ms=5, color=GRAY, capsize=1.5, zorder=2, label="Fixed period" if k == "1" else None)
+    ax.annotate(l, (x, y), xytext=(4, -10), textcoords="offset points", fontsize=6.5)
+for k, l, mk, col in [("dc_fixed", "Duty-cycle-limited fixed", "s", C[3]), ("sod_only", "Send-on-delta + 10-min heartbeat", "^", C[4]),
+                      ("adaptive_nosod", "Adaptive, no send-on-delta", "v", C[2]), ("adaptive_fixedlo", "Adaptive, θ_lo = 0.08", "P", C[1]),
+                      ("adaptive", "Risk-adaptive (HeatGuard)", "D", C[0])]:
+    if k in E3: ax.errorbar(E3[k]["reports_per_hour"], 100 * E3[k]["recall"], yerr=yerr(k), fmt=mk, ms=6 if k != "adaptive" else 7.5, color=col, capsize=1.5, label=l, zorder=3)
+ax.set_xlabel("Wearable reports per worker-hour"); ax.set_ylabel("Recall at fold threshold (%)"); ax.legend(fontsize=6, loc="lower right")
 fig.tight_layout(); fig.savefig(f"{OUT}/fig5_policy.png", bbox_inches="tight"); plt.close(fig)
 print("ok")

@@ -50,8 +50,11 @@ def plan_day(rng, prof):
     return blocks
 
 
-def run_day(prof, plan, noise, cache, wx, policy, thr, ban, comply=1.0, delay=0, crng=None):
-    """comply: probability that a worker acts on an alert; delay: minutes between alert and the start of the break."""
+def run_day(prof, plan, noise, cache, wx, policy, thr, ban, comply=1.0, delay=0, crng=None, fatigue=None):
+    """comply: probability that a worker acts on an alert; delay: minutes between alert and the start of the break.
+    fatigue = (c0, kappa): alert-fatigue model; the worker acts on an alert with probability c0 * exp(-kappa * u),
+    where u is the number of earlier alerts that day that came while the worker felt fine (true PSI < 5)."""
+    u_fa = 0
     h = MINUTES / 60
     on = ((h >= 6) & (h < ban[0])) | ((h >= ban[1]) & (h < 18))
     bi, left = 0, plan[0][0]
@@ -74,10 +77,11 @@ def run_day(prof, plan, noise, cache, wx, policy, thr, ban, comply=1.0, delay=0,
             M, site = 105.0, "shaded_arcade"
         wb = cache[site][3][i]; ta = cache[site][0][i]
         heat = max(0.0, wb - prof["wbgt_neutral"])
-        eq = prof["ct0"] + 0.0026 * (M - 105) + prof["sens"] * 0.115 * heat * (M / 300)
-        x += (eq - x) / (22 if eq > x else 28) + noise["ct"][i]
-        hr_t = prof["hr0"] + 0.125 * (M - 105) + 31 * (x - prof["ct0"]) + 0.02 * i * (M > 150)
-        hrl += (hr_t - hrl) / 2.5
+        P = sim.PHYS
+        eq = prof["ct0"] + P["ct_load"] * (M - 105) + prof["sens"] * P["ct_heat"] * heat * (M / 300)
+        x += (eq - x) / (P["tau_up"] if eq > x else P["tau_down"]) + noise["ct"][i]
+        hr_t = prof["hr0"] + P["hr_load"] * (M - 105) + P["hr_ct"] * (x - prof["ct0"]) + P["hr_drift"] * i * (M > 150)
+        hrl += (hr_t - hrl) / P["hr_tau"]
         hrm = hrl + noise["hr"][i]
         tsk = 33.0 + 0.18 * (ta - 33) + 0.35 * (x - 37) + SITES[site][0] * 0.8 + noise["tsk"][i]
         act = min(1.2, max(0.0, (M - 105) / 330 + noise["act"][i]))
@@ -90,7 +94,7 @@ def run_day(prof, plan, noise, cache, wx, policy, thr, ban, comply=1.0, delay=0,
         if len(hr0e_buf) < 30: hr0e_buf.append(hrm)
         hr0e = np.percentile(hr0e_buf, 20)
         hr5 = np.mean(hist_hr[-5:]); hr5b = np.mean(hist_hr[max(0, len(hist_hr) - 15):max(1, len(hist_hr) - 10)])
-        lim = sim.iso7243_limit(min(520, max(105, 105 + 330 * act)))
+        lim = sim.iso7243_limit(min(520, max(105, 105 + 330 * act)), prof["acclimatized"])
         alert = False
         if on[i] and brk == 0 and pend < 0 and i - last_brk >= BREAK + GAP:
             if policy == "iso":
@@ -101,6 +105,9 @@ def run_day(prof, plan, noise, cache, wx, policy, thr, ban, comply=1.0, delay=0,
                         5 * (kfx - 37.0) / 2.5 + 5 * (hr5 - hr0e) / (180 - hr0e)]
                 alert = PROB(feat) >= thr and M > 130
         if alert:
+            if fatigue is not None:
+                comply = fatigue[0] * np.exp(-fatigue[1] * u_fa)
+                u_fa += int(psi < 5)
             if crng is not None and crng.random() >= comply:
                 out["ignored"] += 1; last_brk = i - BREAK      # alert ignored: may fire again after GAP minutes
             elif delay > 0:
@@ -125,7 +132,7 @@ def scenario(name, days_idx, unaccl_share, policies, seed=5):
         wx = sim.day_weather_real(int(d)); cache = {s: sim.site_wbgt(*wx, s) for s in SITES}
         for p in profs:
             plan = plan_day(r, p)
-            noise = dict(ct=r.normal(0, 0.004, n), hr=r.normal(0, 4.0, n), tsk=r.normal(0, 0.25, n), act=r.normal(0, 0.05, n))
+            noise = dict(ct=r.normal(0, 0.004, n), hr=r.normal(0, sim.PHYS["hr_noise"], n), tsk=r.normal(0, 0.25, n), act=r.normal(0, 0.05, n))
             for k, (pol, thr, ban) in policies.items():
                 o = run_day(p, plan, noise, cache, wx, pol, thr, ban)
                 for f in ["strain", "ct385", "work", "onmin", "breaks"]: res[k][f] += o[f]

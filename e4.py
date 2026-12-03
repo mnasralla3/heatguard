@@ -1,4 +1,4 @@
-"""E4: robustness to wearable data loss; E5: adaptive-policy design sweep. Same seed/days as experiments.py."""
+"""E4: robustness to wearable data loss (nested thresholds). Same seed/days as experiments.py."""
 import json, numpy as np
 from sklearn.model_selection import GroupKFold
 from sklearn.metrics import precision_recall_fscore_support, roc_auc_score
@@ -22,7 +22,7 @@ def dropout_idx(d, frac):
         idx[i] = last
     return idx
 
-for frac in [0.0, 0.25, 0.5]:
+for frac in [0.25, 0.5]:
     X, Y, G, D = [], [], [], []
     for k, d in enumerate(days):
         idx = dropout_idx(d, frac) if frac > 0 else np.arange(n)
@@ -35,7 +35,7 @@ for frac in [0.0, 0.25, 0.5]:
     S = 12
     res = {}
     for name, cols in [("ENV_ML", ENV_IDX), ("PHY_ML", PHY_IDX + [S]), ("HeatGuard (fused)", list(range(13)))]:
-        res[name] = ex.evaluate(ex.cv_scores(X, Y, G, cols), Y, D, H)[0]
+        res[name] = ex.metrics(*ex.cv_nested(X, Y, G, cols), Y, D)
     out[f"dropout_{frac}"] = res
     print(frac, {k: (round(v["AUROC"], 3), round(v["precision"], 3), round(v["false_alarm_episodes_per_hour"], 3)) for k, v in res.items()})
 

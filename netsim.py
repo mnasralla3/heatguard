@@ -86,8 +86,10 @@ def build_traces():
         for w in np.unique(Ga[te]): wf[int(w)] = fi
     rec = {"day": [], "on": [], "a_t": [], "a_tier": [], "a_off": []}
     at, atier, off = [], [], [0]
+    # tiers tied to the alert threshold (theta_lo = fold threshold from experiments.py, same folds)
+    fold_thr = json.load(open(os.path.join(OUT, "results2.json")))["E3"]["fold_thresholds"]
     for d in days:
-        s, tr = adaptive_trace(d, models[wf[d["wid"]]])
+        s, tr = adaptive_trace(d, models[wf[d["wid"]]], lo=fold_thr[wf[d["wid"]]])
         at.append(s); atier.append(tr); off.append(off[-1] + s.size)
         rec["day"].append(d["day"]); rec["on"].append(d["on"])
     np.savez_compressed(TRACE, day=np.array(rec["day"]), on=np.array(rec["on"]), a_t=np.concatenate(at),

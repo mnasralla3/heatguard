@@ -130,10 +130,10 @@ input[type=range]{width:140px;accent-color:var(--alert)}
   <div class="card">
     <h2>How the simulator works</h2>
     <div class="how">
-      <div><b>1 · Weather → WBGT</b>Real hourly Riyadh temperature, humidity, solar radiation and wind, interpolated to minutes. Each block type (open asphalt, street canyon, shaded arcade) gets its own sun exposure, so WBGT differs by location (Stull wet bulb, ISO 7726 globe balance).</div>
+      <div><b>1 · Weather → WBGT</b>Real hourly Riyadh temperature, humidity, solar radiation and wind, interpolated to minutes. Each block type (open asphalt, street canyon, shaded arcade) gets its own sun exposure, so WBGT differs by location (Liljegren et al. natural wet-bulb and globe model with the real sun position). The ISO 7243 rule uses each worker's own acclimatization.</div>
       <div><b>2 · Workers</b>Shifts 06:00–12:00 and 15:00–18:00 (midday ban). Work blocks of light, moderate or heavy tasks at random sites, rests in shade. Core temperature and heart rate follow workload and site WBGT; unacclimatized workers heat up faster.</div>
       <div><b>3 · Edge model</b>On each wearable report the edge runs a Kalman filter for core temperature and the trained gradient-boosted model (exported from the paper's Python code) on 12 features, giving a 20-min-ahead risk.</div>
-      <div><b>4 · Adaptive reporting</b>Risk ≥ 0.30 → report every minute; ≥ 0.08 → every 3 min; else every 10 min, plus an immediate report if heart rate jumps 12 bpm. Only alerts and 15-min summaries leave the edge.</div>
+      <div><b>4 · Adaptive reporting</b>Risk ≥ 0.30 → report every minute; at or above the alert threshold → every 3 min; else every 10 min, plus an immediate report if heart rate jumps 12 bpm. The edge sends a one-byte downlink only when a worker's tier changes. Only alerts and 15-min summaries leave the edge.</div>
     </div>
     <p class="note">The ISO 7243 rule fires whenever site WBGT exceeds its workload limit; the paper compares both methods at equal recall. Simulated workers, real weather. Physiology is a simplified model for demonstration and evaluation; it is not a substitute for field measurement.</p>
   </div>
@@ -169,14 +169,20 @@ function weatherAt(day, minute) {
   const h = minute / 60, i = Math.floor(h), fr = h - i, D = WX.days[day];
   const lin = (arr, off = 0) => { const x = h - off, k = Math.min(23, Math.max(0, Math.floor(x))), k2 = Math.min(23, k + 1), q = Math.min(1, Math.max(0, x - k)); return arr[k] * (1 - q) + arr[k2] * q; };
   const v10 = lin(D.w);
-  return {Ta: lin(D.t), RH: lin(D.rh), S: Math.max(0, lin(D.s, -0.5)), v: Math.max(0.3, v10 * Math.log(20) / Math.log(100))};
+  return {Ta: lin(D.t), RH: lin(D.rh), S: Math.max(0, lin(D.s, -0.5)), v: Math.max(0.3, v10 * Math.log(20) / Math.log(100)), day, minute};
 }
+// Site WBGT: Liljegren et al. (2008) natural wet-bulb and globe model, precomputed in Python (liljegren_py.py)
+// for every real day and site at 5-min steps over 06:00-18:00; outside that window a simplified estimate is used.
 function wbgtSite(w, type) {
+  const L = WX.days[w.day] && WX.days[w.day].wb, key = {open: 'open_asphalt', canyon: 'street_canyon', arcade: 'shaded_arcade'}[type];
+  if (L && L[key] && w.minute >= 360 && w.minute <= 1075) {
+    const x = (w.minute - 360) / 5, k = Math.min(L[key].length - 2, Math.floor(x)), q = x - k; return L[key][k] * (1 - q) + L[key][k + 1] * q;
+  }
   const [sun, dT, wf] = SITES[type]; const ta = w.Ta + dT * (w.S / 1000), vv = w.v * wf;
   const tmrt = ta + 0.022 * w.S * sun + 1.5, tg = globe(ta, tmrt, vv), tw = stull(ta, w.RH);
   return 0.7 * tw + 0.2 * tg + 0.1 * ta;
 }
-const isoLim = M => 56.7 - 11.5 * Math.log10(M);
+const isoLim = (M, accl = true) => accl ? 56.7 - 11.5 * Math.log10(M) : 59.9 - 14.1 * Math.log10(M);  // ISO 7243 reference values
 function kfStep(s, z) {
   const g = 0.022 ** 2, b0 = -7887.1, b1 = 384.4286, b2 = -4.5714, sg = 18.88;
   const xp = s.x, vp = s.v + g, c = 2 * b2 * xp + b1, k = vp * c / (c * c * vp + sg * sg);
@@ -255,11 +261,11 @@ function minute(w, site) {
   const hr5 = mean(5, 'hr'), hr5b = (() => { let s = 0, c = 0; for (let i = Math.max(0, L - 15); i < Math.max(1, L - 10); i++) { s += H[i].hr; c++; } return c ? s / c : hr5; })();
   if (w.hrs.length < 30) w.hrs.push(hrMeas);
   const hr0e = [...w.hrs].sort((a, b) => a - b)[Math.floor(0.2 * (w.hrs.length - 1))];
-  const lim = isoLim(Math.min(520, Math.max(105, 105 + 330 * w.held.act)));
+  const lim = isoLim(Math.min(520, Math.max(105, 105 + 330 * w.held.act)), !w.unaccl);
   const psiE = 5 * (w.kf.x - 37) / 2.5 + 5 * (hr5 - hr0e) / (180 - hr0e);
   const x = [wb, wb - back(10, 'wb'), wb - lim, w.expo, hr5, hr5 - hr5b, w.held.tsk, w.kf.x, w.kf.x - back(10, 'ct'), w.held.act, mean(15, 'act'), psiE];
   w.risk = predict(x);
-  if (pol === 'adaptive') w.period = w.risk >= 0.30 ? 1 : w.risk >= 0.08 ? 3 : 10;
+  if (pol === 'adaptive') w.period = w.risk >= 0.30 ? 1 : w.risk >= MODEL.threshold ? 3 : 10;   // tiers tied to the alert threshold
   const th = +$('th').value;
   const prevA = w.alert, prevI = w.isoAlert;
   const working = on && w.M > 130 && w.brk === 0; if (working) { w.work++; S.stats.work++; }
@@ -349,7 +355,7 @@ function person(g, x, y, s, w, t) {
   g.fillStyle = '#f47230'; g.fillRect(x - 4 * s, by, 8 * s, 9 * s);                             // hi-vis vest
   g.fillStyle = '#fff3c4'; g.fillRect(x - 4 * s, by + 4 * s, 8 * s, 1.4 * s);                    // reflective band
   g.strokeStyle = '#c98b5e'; g.lineWidth = 2 * s; g.beginPath(); g.moveTo(x - 4 * s, by + 2 * s); g.lineTo(x - 6 * s, by + 8 * s + (w.M > 300 ? Math.sin(t / 150 + w.id) * 2 * s : 0)); g.moveTo(x + 4 * s, by + 2 * s); g.lineTo(x + 6 * s, by + 8 * s); g.stroke();
-  const rc = w.alert ? '#d7263d' : w.risk >= 0.08 ? '#f2a600' : '#16b3a2';                         // wristband = risk
+  const rc = w.alert ? '#d7263d' : w.risk >= 0.5 * MODEL.threshold ? '#f2a600' : '#16b3a2';                         // wristband = risk
   g.fillStyle = rc; g.beginPath(); g.arc(x + 6 * s, by + 8 * s, 1.9 * s, 0, 7); g.fill();
   g.fillStyle = '#c98b5e'; g.beginPath(); g.arc(x, by - 3 * s, 3.2 * s, 0, 7); g.fill();             // head
   g.fillStyle = w.unaccl ? '#ffd23f' : '#ffffff'; g.beginPath(); g.ellipse(x, by - 4.6 * s, 4.4 * s, 2.4 * s, 0, Math.PI, 0); g.fill(); g.fillRect(x - 5 * s, by - 4.8 * s, 10 * s, 1.2 * s); // hard hat

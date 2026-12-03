@@ -1,0 +1,212 @@
+{
+ "nominal": {
+  "prevalence": 0.0953406862745098,
+  "ISO 7243 rule": {
+   "AUROC": 0.8088337581524835,
+   "AUPRC": 0.4335045146364136,
+   "precision": 0.11961750237099404,
+   "false_alarm_episodes_per_hour": 0.7507352941176471
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9464262431504629,
+   "AUPRC": 0.6736773338744159,
+   "precision": 0.3896639329648779,
+   "false_alarm_episodes_per_hour": 0.34808823529411764
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9573861375345714,
+   "AUPRC": 0.7354675535561072,
+   "precision": 0.4381275526233113,
+   "false_alarm_episodes_per_hour": 0.24970588235294117
+  }
+ },
+ "heat gain -25%": {
+  "prevalence": 0.05090931372549019,
+  "ISO 7243 rule": {
+   "AUROC": 0.841266860653905,
+   "AUPRC": 0.32275010050522907,
+   "precision": 0.07158463463444312,
+   "false_alarm_episodes_per_hour": 0.8204411764705882
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9565166968278613,
+   "AUPRC": 0.5745700950922982,
+   "precision": 0.29357553301723865,
+   "false_alarm_episodes_per_hour": 0.3575
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9676461054524184,
+   "AUPRC": 0.6617659708628757,
+   "precision": 0.3487716020551144,
+   "false_alarm_episodes_per_hour": 0.23441176470588235
+  }
+ },
+ "heat gain +25%": {
+  "prevalence": 0.14170588235294118,
+  "ISO 7243 rule": {
+   "AUROC": 0.798684124526714,
+   "AUPRC": 0.5203865600154465,
+   "precision": 0.17087138264721433,
+   "false_alarm_episodes_per_hour": 0.6735294117647059
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9408801827783144,
+   "AUPRC": 0.7437933950459359,
+   "precision": 0.4687801491339591,
+   "false_alarm_episodes_per_hour": 0.3602941176470588
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9521492011202533,
+   "AUPRC": 0.7852769404341968,
+   "precision": 0.5182815447730653,
+   "false_alarm_episodes_per_hour": 0.2529411764705882
+  }
+ },
+ "time constants -25%": {
+  "prevalence": 0.10622549019607844,
+  "ISO 7243 rule": {
+   "AUROC": 0.8011814591227724,
+   "AUPRC": 0.43524883590888497,
+   "precision": 0.13039861004377026,
+   "false_alarm_episodes_per_hour": 0.7245588235294118
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9406653725030536,
+   "AUPRC": 0.6839323356250568,
+   "precision": 0.38788119994030146,
+   "false_alarm_episodes_per_hour": 0.42014705882352943
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9516352266276522,
+   "AUPRC": 0.7361711790917548,
+   "precision": 0.42969440028263556,
+   "false_alarm_episodes_per_hour": 0.2927941176470588
+  }
+ },
+ "time constants +25%": {
+  "prevalence": 0.08577205882352941,
+  "ISO 7243 rule": {
+   "AUROC": 0.8106184510109284,
+   "AUPRC": 0.42116083655959335,
+   "precision": 0.10865424687352546,
+   "false_alarm_episodes_per_hour": 0.7714705882352941
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9512161404870031,
+   "AUPRC": 0.665706907662862,
+   "precision": 0.3885700887292831,
+   "false_alarm_episodes_per_hour": 0.3205882352941177
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9615950529819546,
+   "AUPRC": 0.7291081301961211,
+   "precision": 0.4386692354944994,
+   "false_alarm_episodes_per_hour": 0.2175
+  }
+ },
+ "HR-core coupling -25%": {
+  "prevalence": 0.06486274509803922,
+  "ISO 7243 rule": {
+   "AUROC": 0.8296369454608146,
+   "AUPRC": 0.37991404119042976,
+   "precision": 0.08627229557563122,
+   "false_alarm_episodes_per_hour": 0.8022058823529412
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9478611970648732,
+   "AUPRC": 0.5896506356359652,
+   "precision": 0.3033460279451287,
+   "false_alarm_episodes_per_hour": 0.36911764705882355
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9620004736324476,
+   "AUPRC": 0.6805580206083124,
+   "precision": 0.3642919480042258,
+   "false_alarm_episodes_per_hour": 0.24676470588235294
+  }
+ },
+ "HR-core coupling +25%": {
+  "prevalence": 0.1274093137254902,
+  "ISO 7243 rule": {
+   "AUROC": 0.7989356381412226,
+   "AUPRC": 0.48576131577752163,
+   "precision": 0.15490911257331233,
+   "false_alarm_episodes_per_hour": 0.6977941176470588
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9440304977007851,
+   "AUPRC": 0.7312338553712528,
+   "precision": 0.4524952572689612,
+   "false_alarm_episodes_per_hour": 0.3447058823529412
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9538240421783236,
+   "AUPRC": 0.7723373376792112,
+   "precision": 0.4976442246194517,
+   "false_alarm_episodes_per_hour": 0.26176470588235295
+  }
+ },
+ "HR noise x2": {
+  "prevalence": 0.0953406862745098,
+  "ISO 7243 rule": {
+   "AUROC": 0.8088337581524835,
+   "AUPRC": 0.4335045146364136,
+   "precision": 0.11961750237099404,
+   "false_alarm_episodes_per_hour": 0.7507352941176471
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9408850495218507,
+   "AUPRC": 0.6481939039499526,
+   "precision": 0.3695904826303778,
+   "false_alarm_episodes_per_hour": 0.4042647058823529
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9535427081893626,
+   "AUPRC": 0.7148014044787286,
+   "precision": 0.4195083839173027,
+   "false_alarm_episodes_per_hour": 0.27897058823529414
+  }
+ },
+ "all parameters random \u00b125% (draw 1)": {
+  "prevalence": 0.1584264705882353,
+  "ISO 7243 rule": {
+   "AUROC": 0.782969222340355,
+   "AUPRC": 0.490782320876348,
+   "precision": 0.1880842859823121,
+   "false_alarm_episodes_per_hour": 0.6280882352941176
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9321717709287616,
+   "AUPRC": 0.7432932984460622,
+   "precision": 0.46438618925831204,
+   "false_alarm_episodes_per_hour": 0.42220588235294115
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.9434435677958105,
+   "AUPRC": 0.7814526062391677,
+   "precision": 0.5033885085362683,
+   "false_alarm_episodes_per_hour": 0.29705882352941176
+  }
+ },
+ "all parameters random \u00b125% (draw 2)": {
+  "prevalence": 0.12400245098039216,
+  "ISO 7243 rule": {
+   "AUROC": 0.799085212041764,
+   "AUPRC": 0.4693114589583312,
+   "precision": 0.15274369392927545,
+   "false_alarm_episodes_per_hour": 0.6976470588235294
+  },
+  "Physiology-only ML": {
+   "AUROC": 0.9441282324503437,
+   "AUPRC": 0.7214195384351795,
+   "precision": 0.44945741337392026,
+   "false_alarm_episodes_per_hour": 0.33558823529411763
+  },
+  "HeatGuard (fused)": {
+   "AUROC": 0.954181964436927,
+   "AUPRC": 0.7646050289508741,
+   "precision": 0.4969523872054977,
+   "false_alarm_episodes_per_hour": 0.25470588235294117
+  }
+ }
+}

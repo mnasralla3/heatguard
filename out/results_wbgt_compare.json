@@ -1,0 +1,35 @@
+{
+ "open_asphalt": {
+  "failed": 0,
+  "bias_mean": 3.674153448065818,
+  "bias_sd": 1.9077066195800818,
+  "bias_p95": 6.577280425646075,
+  "peak_current": 28.312676487261175,
+  "peak_liljegren": 33.682394977300866,
+  "peak_liljegren_max": 39.428845140393506,
+  "tnw_minus_tpsy_mean": 3.1924322887026357,
+  "tnw_minus_tpsy_max": 8.661442287221575
+ },
+ "street_canyon": {
+  "failed": 0,
+  "bias_mean": 2.409298196940405,
+  "bias_sd": 1.8399449783907584,
+  "bias_p95": 5.18189856026227,
+  "peak_current": 27.13261126096395,
+  "peak_liljegren": 31.46162303503453,
+  "peak_liljegren_max": 36.55404403443643,
+  "tnw_minus_tpsy_mean": 2.911857762031887,
+  "tnw_minus_tpsy_max": 9.03990124482209
+ },
+ "shaded_arcade": {
+  "failed": 0,
+  "bias_mean": 0.07414859217863587,
+  "bias_sd": 0.7091429892185924,
+  "bias_p95": 1.156303974915688,
+  "peak_current": 26.01546786841931,
+  "peak_liljegren": 26.479920098326755,
+  "peak_liljegren_max": 29.55000134673147,
+  "tnw_minus_tpsy_mean": 1.5529902526852788,
+  "tnw_minus_tpsy_max": 4.845941026126468
+ }
+}

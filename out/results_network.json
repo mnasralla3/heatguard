@@ -16,8 +16,8 @@
     "within_1pct": true
    },
    "Risk-adaptive": {
-    "duty_cycle_pct": 0.01680604049382716,
-    "workers_per_gateway": 2507.6820610190744,
+    "duty_cycle_pct": 0.023916456296296296,
+    "workers_per_gateway": 1762.142590901185,
     "within_1pct": true
    },
    "street_nodes_per_gateway_1min": 409.8567777145732
@@ -37,8 +37,8 @@
     "within_1pct": true
    },
    "Risk-adaptive": {
-    "duty_cycle_pct": 0.05505689283950616,
-    "workers_per_gateway": 765.466485476817,
+    "duty_cycle_pct": 0.0783507437037037,
+    "workers_per_gateway": 537.8915919739806,
     "within_1pct": true
    },
    "street_nodes_per_gateway_1min": 122.8550788920549
@@ -58,8 +58,8 @@
     "within_1pct": true
    },
    "Risk-adaptive": {
-    "duty_cycle_pct": 0.11011378567901232,
-    "workers_per_gateway": 382.7332427384085,
+    "duty_cycle_pct": 0.1567014874074074,
+    "workers_per_gateway": 268.9457959869903,
     "within_1pct": true
    },
    "street_nodes_per_gateway_1min": 61.42753944602745
@@ -79,12 +79,12 @@
     "within_1pct": true
    },
    "Risk-adaptive": {
-    "duty_cycle_pct": 0.39178606617283956,
-    "workers_per_gateway": 107.56943623548435,
+    "duty_cycle_pct": 0.5575456237037038,
+    "workers_per_gateway": 75.588802909387,
     "within_1pct": true
    },
    "street_nodes_per_gateway_1min": 17.0537782163695
   }
  ],
- "gain_adaptive_vs_1min": 5.6106810743415245
+ "gain_adaptive_vs_1min": 3.9426130763333695
 }

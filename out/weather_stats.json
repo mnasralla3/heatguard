@@ -1,0 +1,17 @@
+{
+ "hottest": "30 Jul",
+ "ta_max": 46.2,
+ "wbgt_open_max": 39.408579441435194,
+ "wbgt_open_mean_shift": 28.504909746226282,
+ "rh_range": [
+  5.0,
+  23.0
+ ],
+ "days": 62,
+ "days_heavy_limit_by_11": 62,
+ "mean_09_12": {
+  "open_asphalt": 32.267124001450185,
+  "street_canyon": 29.926361845293474,
+  "shaded_arcade": 25.163760598577728
+ }
+}

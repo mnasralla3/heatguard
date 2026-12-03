@@ -42,6 +42,8 @@ for i in range(R["temperature_2m"].shape[0]):
     dt = datetime.datetime.utcfromtimestamp(int(R["t0"][i]) + 3 * 3600)
     days_js.append(dict(date=dt.strftime("%d %b"), t=R["temperature_2m"][i].round(1).tolist(), rh=R["relative_humidity_2m"][i].round(0).tolist(),
                         s=R["shortwave_radiation"][i].round(0).tolist(), w=R["wind_speed_10m"][i].round(2).tolist()))
+    wxi = sim.day_weather_real(i)
+    days_js[-1]["wb"] = {st: sim.site_wbgt(*wxi, st)[3][::5].round(2).tolist() for st in sim.SITES}
 hottest = int(np.argmax(R["temperature_2m"].max(1)))
 wx = dict(days=days_js, hottest=hottest)
 html = open(os.path.join(ROOT, "sim_app/template.html")).read()

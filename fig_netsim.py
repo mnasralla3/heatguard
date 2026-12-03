@@ -14,7 +14,13 @@ fig, ax = plt.subplots(1, 3, figsize=(10.2, 3.1), gridspec_kw={"width_ratios": [
 for k, lab, c in POL:
     N = sorted(int(n) for n in R["pdr"][k]); y = [R["pdr"][k][str(n)]["pdr"] for n in N]; e = [R["pdr"][k][str(n)]["pdr_sd"] for n in N]
     ax[0].errorbar(N, y, yerr=e, fmt="-o", color=c, ms=3.5, lw=1.5, capsize=2, label=lab)
-ax[0].axhline(0.9, ls="--", color="#555555", lw=0.8); ax[0].text(5200, 0.905, "90%", fontsize=7, ha="right", va="bottom", color="#555555")
+ax[0].axhline(0.9, ls="--", color="#555555", lw=0.8)
+_ad = [(int(n), v["pdr"]) for n, v in sorted(R["pdr"]["adaptive"].items(), key=lambda kv: int(kv[0]))]
+for (n1, p1), (n2, p2) in zip(_ad, _ad[1:]):
+    if p1 >= 0.9 > p2:
+        xc = float(np.exp(np.log(n1) + (p1 - 0.9) / (p1 - p2) * (np.log(n2) - np.log(n1))))
+        ax[0].plot([xc], [0.9], marker="v", color="#16a085", ms=6, zorder=5); ax[0].annotate(f"≈{int(round(xc, -1)):,}", (xc, 0.9), xytext=(0, -12), textcoords="offset points", ha="center", fontsize=6.5, color="#16a085")
+ax[0].axhline(0.9, ls="--", color="#555555", lw=0.0); ax[0].text(5200, 0.905, "90%", fontsize=7, ha="right", va="bottom", color="#555555")
 ax[0].set_xscale("log"); ax[0].xaxis.set_minor_locator(matplotlib.ticker.NullLocator()); ax[0].set_xticks([250, 500, 1000, 2000, 5000]); ax[0].set_xticklabels(["250", "500", "1k", "2k", "5k"])
 ax[0].set_xlabel("Workers per gateway"); ax[0].set_ylabel("Report delivery ratio"); ax[0].set_ylim(0, 1.02)
 ax[0].set_title("(a) Delivery vs. load", fontsize=8.5, loc="left"); ax[0].grid(color="#eeeeee", lw=0.6); ax[0].legend(fontsize=6.8, loc="lower left")

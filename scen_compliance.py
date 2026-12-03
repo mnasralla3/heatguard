@@ -12,6 +12,9 @@ VAR = {"Ban only": ("none", None, 1.0, 0)}
 for c in [1.0, 0.9, 0.7, 0.5]:
     VAR[f"ISO, comply {int(c*100)}%"] = ("iso", None, c, 0)
     VAR[f"HeatGuard, comply {int(c*100)}%"] = ("heatguard", sc.THR, c, 0)
+for c0, kap in [(0.9, 0.3), (0.9, 0.6)]:
+    VAR[f"ISO, fatigue {c0}/{kap}"] = ("iso", None, 1.0, 0, (c0, kap))
+    VAR[f"HeatGuard, fatigue {c0}/{kap}"] = ("heatguard", sc.THR, 1.0, 0, (c0, kap))
 for dl in [5, 10]:
     VAR[f"ISO, delay {dl} min"] = ("iso", None, 1.0, dl)
     VAR[f"HeatGuard, delay {dl} min"] = ("heatguard", sc.THR, 1.0, dl)
@@ -25,10 +28,11 @@ for d in typical:
     wx = sim.day_weather_real(int(d)); cache = {s: sim.site_wbgt(*wx, s) for s in sim.SITES}
     for wi, p in enumerate(profs):
         plan = sc.plan_day(r, p)
-        noise = dict(ct=r.normal(0, 0.004, sc.n), hr=r.normal(0, 4.0, sc.n), tsk=r.normal(0, 0.25, sc.n), act=r.normal(0, 0.05, sc.n))
-        for k, (pol, thr, c, dl) in VAR.items():
+        noise = dict(ct=r.normal(0, 0.004, sc.n), hr=r.normal(0, sim.PHYS["hr_noise"], sc.n), tsk=r.normal(0, 0.25, sc.n), act=r.normal(0, 0.05, sc.n))
+        for k, v in VAR.items():
+            pol, thr, c, dl = v[:4]; fat = v[4] if len(v) > 4 else None
             crng = np.random.default_rng(1000 * int(d) + wi)          # same compliance draws for every policy
-            o = sc.run_day(p, plan, noise, cache, wx, pol, thr, BAN, comply=c, delay=dl, crng=crng)
+            o = sc.run_day(p, plan, noise, cache, wx, pol, thr, BAN, comply=c, delay=dl, crng=crng, fatigue=fat)
             for f in res[k]: res[k][f] += o[f]
     print("day", d, flush=True)
 wd = len(typical) * 40; base = res["Ban only"]

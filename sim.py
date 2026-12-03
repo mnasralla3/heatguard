@@ -67,10 +67,15 @@ def real_days():
     return _REAL
 
 
+LAST_DOY = 200   # day of year of the most recent day_weather_real() call (used by site_wbgt)
+
+
 def day_weather_real(d):
     """Minute-resolution weather for real day index d (06:00-18:00 local), linear interpolation of hourly values.
     Hourly radiation in ERA5 is the mean of the preceding hour, so it is centred at hh-0.5."""
+    global LAST_DOY
     R = real_days(); h = MINUTES / 60.0; hrs = np.arange(24.0)
+    LAST_DOY = int(np.datetime64(int(R["t0"][d]) + 3 * 3600, "s").astype("datetime64[D]").astype(object).timetuple().tm_yday)
     Ta = np.interp(h, hrs, R["temperature_2m"][d]); RH = np.interp(h, hrs, R["relative_humidity_2m"][d])
     S = np.clip(np.interp(h, hrs - 0.5, R["shortwave_radiation"][d]), 0, None)
     v10 = np.interp(h, hrs, R["wind_speed_10m"][d])
@@ -78,20 +83,21 @@ def day_weather_real(d):
     return Ta, RH, S, v
 
 
-def site_wbgt(Ta, RH, S, v, site):
+def site_wbgt(Ta, RH, S, v, site, doy=None):
+    """WBGT at a site type with the Liljegren et al. (2008) model (natural wet-bulb and 150-mm globe from solar
+    irradiance, wind and humidity). Site types scale the irradiance reaching the sensor (sun), add an air-temperature
+    excess proportional to irradiance (dT per 1000 W/m2) and scale the wind (wf)."""
+    import liljegren_py
     sun, dT, wf = SITES[site]
     ta = Ta + dT * (S / 1000)
     vv = v * wf
-    tmrt = ta + 0.022 * S * sun + 1.5  # parametric MRT excess (sunlit desert surfaces)
-    tg = np.array([globe_from_mrt(a, m, w) for a, m, w in zip(ta, tmrt, vv)])
-    tw = stull_wet_bulb(ta, RH)
-    wbgt = 0.7 * tw + 0.2 * tg + 0.1 * ta
-    return ta, tg, tw, wbgt
+    tg, tnw, tpsy, wbgt = liljegren_py.wbgt(LAST_DOY if doy is None else doy, MINUTES, ta, RH, S * sun, vv)
+    return ta, tg, tnw, wbgt
 
 
 # ---------------------------------------------------------------- workers
-def iso7243_limit(M):  # acclimatized reference WBGT (ISO 7243:2017), M in W
-    return 56.7 - 11.5 * np.log10(M)
+def iso7243_limit(M, acclimatized=True):  # reference WBGT (ISO 7243:2017), M in W
+    return 56.7 - 11.5 * np.log10(M) if acclimatized else 59.9 - 14.1 * np.log10(M)
 
 
 def buller_kf(hr, ct0=37.1):
@@ -112,6 +118,10 @@ def buller_kf(hr, ct0=37.1):
 
 def psi(ct, hr, ct0, hr0):
     return 5 * (ct - ct0) / (39.5 - ct0) + 5 * (hr - hr0) / (180 - hr0)
+
+
+PHYS = dict(ct_load=0.0026, ct_heat=0.115, tau_up=22.0, tau_down=28.0, hr_load=0.125, hr_ct=31.0, hr_drift=0.02,
+            hr_tau=2.5, hr_noise=4.0)   # simulator physiology parameters (Appendix A); varied in robustness tests
 
 
 def simulate_worker_day(rng, wid, day, weather, site_cache, prof):
@@ -139,19 +149,19 @@ def simulate_worker_day(rng, wid, day, weather, site_cache, prof):
     ct = np.empty(n); hr = np.empty(n); x = prof["ct0"]; hrl = prof["hr0"]
     for i in range(n):
         heat = max(0.0, wbgt[i] - prof["wbgt_neutral"])
-        eq = prof["ct0"] + 0.0026 * (M[i] - 105) + prof["sens"] * 0.115 * heat * (M[i] / 300)
-        tau = 22 if eq > x else 28
+        eq = prof["ct0"] + PHYS["ct_load"] * (M[i] - 105) + prof["sens"] * PHYS["ct_heat"] * heat * (M[i] / 300)
+        tau = PHYS["tau_up"] if eq > x else PHYS["tau_down"]
         x += (eq - x) / tau + rng.normal(0, 0.004)
         ct[i] = x
-        hr_t = prof["hr0"] + 0.125 * (M[i] - 105) + 31 * (x - prof["ct0"]) + 0.02 * i * (M[i] > 150)
-        hrl += (hr_t - hrl) / 2.5
+        hr_t = prof["hr0"] + PHYS["hr_load"] * (M[i] - 105) + PHYS["hr_ct"] * (x - prof["ct0"]) + PHYS["hr_drift"] * i * (M[i] > 150)
+        hrl += (hr_t - hrl) / PHYS["hr_tau"]
         hr[i] = hrl
-    hr_meas = hr + rng.normal(0, 4.0, n)                       # wrist PPG HR noise
+    hr_meas = hr + rng.normal(0, PHYS["hr_noise"], n)          # wrist PPG HR noise
     tsk = 33.0 + 0.18 * (ta - 33) + 0.35 * (ct - 37) + 0.004 * site_cache["open_asphalt"][2][0] * 0 \
         + np.array([SITES[s][0] for s in site]) * 0.8 + rng.normal(0, 0.25, n)
     act = np.clip((M - 105) / 330 + rng.normal(0, 0.05, n), 0, 1.2)  # accelerometer activity index
     P = psi(ct, hr, prof["ct0"], prof["hr0"])
-    return dict(wid=wid, day=day, M=M, site=site, wbgt=wbgt, ta=ta, ct=ct, hr=hr, hr_meas=hr_meas,
+    return dict(wid=wid, day=day, acclimatized=prof["acclimatized"], M=M, site=site, wbgt=wbgt, ta=ta, ct=ct, hr=hr, hr_meas=hr_meas,
                 tsk=tsk, act=act, psi=P, on=on)
 
 

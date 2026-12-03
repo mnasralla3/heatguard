@@ -2,7 +2,7 @@ import os
 ROOT = os.path.dirname(os.path.abspath(__file__))
 import json, numpy as np, matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt, matplotlib.ticker
 OUT = os.path.join(ROOT, "out")
 SC = json.load(open(f"{OUT}/results_scenarios.json"))["scenarios"]; SW = json.load(open(f"{OUT}/results_sweep.json"))
 plt.rcParams.update({"font.family": "serif", "font.serif": ["TeX Gyre Pagella", "DejaVu Serif"], "font.size": 8.5,
@@ -17,16 +17,19 @@ for j, (k, col) in enumerate(C.items()):
     ax[1].bar(x + (j - 1.5) * w, [SC[s][k]["work_hours_per_worker_day"] for s, _ in scen], w * 0.92, color=col)
 for a, t, yl in [(ax[0], "(a) High strain (PSI ≥ 7)", "Minutes per worker-day"), (ax[1], "(b) Productive work", "Hours per worker-day")]:
     a.set_xticks(x); a.set_xticklabels([l for _, l in scen], fontsize=7); a.set_title(t, fontsize=8.5, loc="left"); a.set_ylabel(yl); a.grid(axis="y", color="#eeeeee", lw=0.6)
-ax[1].set_ylim(4.5, 7.3)
+ax[1].set_ylim(3.0, 7.3)
 ax[0].legend(fontsize=6.8, loc="upper left")
 # trade-off on typical days
 pts = {k: v for k, v in SW.items()}
 hg = sorted([(float(k.split("_")[1]), v) for k, v in pts.items() if k.startswith("hg_")])
 ax[2].plot([v["work_hours_per_worker_day"] for _, v in hg], [v["strain_min_per_worker_day"] for _, v in hg], "-o", color=C["Ban + HeatGuard alerts"], ms=5, lw=1.5, label="HeatGuard (threshold sweep)")
-for t, v in hg:
-    if t in (0.041, 0.15, 0.4): ax[2].annotate(f"θ={t:g}", (v["work_hours_per_worker_day"], v["strain_min_per_worker_day"]), xytext=(-6, 7), ha="right", textcoords="offset points", fontsize=6.5, color="#333333")
+for i, (t, v) in enumerate(hg):
+    if i in (0, len(hg) - 1) or abs(t - 0.118) < 0.002:
+        ax[2].annotate(f"θ={t:g}", (v["work_hours_per_worker_day"], v["strain_min_per_worker_day"]), xytext=[(0, -13), (0, 8), (6, 2)][0 if i == 0 else (2 if i == len(hg) - 1 else 1)], ha="center" if i < len(hg) - 1 else "left", textcoords="offset points", fontsize=6, color="#333333")
+ax[2].set_yscale("log"); ax[2].set_ylim(1.8, 70)
+ax[2].yaxis.set_major_formatter(matplotlib.ticker.FormatStrFormatter("%g")); ax[2].yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter()); ax[2].set_yticks([2, 5, 10, 20, 50])
 for k, key in [("iso", "Ban + ISO 7243 work-rest"), ("strict", "Stricter ban 11:00-16:00 (hypothetical)"), ("ban", "Ban only (MHRSD 12:00-15:00)")]:
     v = pts[k]; ax[2].plot(v["work_hours_per_worker_day"], v["strain_min_per_worker_day"], "s", color=C[key], ms=6, label=LAB[key])
 ax[2].set_xlabel("Productive hours per worker-day"); ax[2].set_ylabel("High-strain min per worker-day"); ax[2].grid(color="#eeeeee", lw=0.6)
-ax[2].set_title("(c) Trade-off, typical days", fontsize=8.5, loc="left"); ax[2].legend(fontsize=6.3, loc="center left", bbox_to_anchor=(0.0, 0.62))
+ax[2].set_title("(c) Trade-off, typical days", fontsize=8.5, loc="left"); ax[2].legend(fontsize=6.0, loc="center right", bbox_to_anchor=(1.0, 0.42))
 fig.tight_layout(); fig.savefig(f"{OUT}/fig_scenarios.png", dpi=300, bbox_inches="tight"); print("ok")

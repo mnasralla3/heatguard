@@ -1,0 +1,234 @@
+{
+ "per_report_mJ": {
+  "SF7": 15.9587736,
+  "SF8": 22.9199256,
+  "SF9": 35.355381599999994,
+  "SF10": 63.199989599999995,
+  "SF11": 118.88920559999998,
+  "SF12": 206.47806959999997,
+  "LoRa_mix": 62.747540170669694,
+  "BLE": 0.0891
+ },
+ "battery_J": 3196.8,
+ "assumptions": "Absolute wearable energy and battery life (datasheet-based estimate, not a measurement).\nRadio: SX1276 [Semtech datasheet Rev. 7]: TX at +14 dBm on the RFO path taken as 44 mA (the datasheet gives 29 mA at\n+13 dBm on RFO and 87 mA at +17 dBm on PA_BOOST; 44 mA is a conservative interpolation), RX 11.5 mA, sleep 0.2 uA.\nLoRaWAN class A: after each uplink the device opens RX1 and RX2; with no downlink each window lasts about the\npreamble-detection time (~6 symbols at the uplink SF for RX1, at SF12 for RX2 in EU868).\nPer report the MCU wakes for 5 ms at 3 mA. Sensing baseline (PPG heart rate, skin temperature, accelerometer, MCU\nidle) is a range, 0.3 / 0.6 / 1.0 mA, because it depends on the optical front end and HR algorithm.\nBLE alternative: one connection event of ~2 ms at 6 mA (0 dBm, nRF52-class) per report.\nBattery: 300 mAh at 3.7 V nominal, 80% usable; 9 working hours per day (reporting), 15 h asleep with sensing off\n(20 uA).",
+ "policies": {
+  "1-min|0.3|LoRa": {
+   "reports_per_hour": 60.0,
+   "radio_mW": 1.0457923361778283,
+   "total_mW": 2.0357923361778285,
+   "radio_share": 0.5137028554402011,
+   "battery_days": 45.98146102172016
+  },
+  "1-min|0.3|BLE": {
+   "reports_per_hour": 60.0,
+   "radio_mW": 0.001485,
+   "total_mW": 0.9914850000000001,
+   "radio_share": 0.0014977533699450823,
+   "battery_days": 89.5760420402154
+  },
+  "1-min|0.6|LoRa": {
+   "reports_per_hour": 60.0,
+   "radio_mW": 1.0457923361778283,
+   "total_mW": 3.025792336177828,
+   "radio_share": 0.34562594520246226,
+   "battery_days": 31.464668603320224
+  },
+  "1-min|0.6|BLE": {
+   "reports_per_hour": 60.0,
+   "radio_mW": 0.001485,
+   "total_mW": 1.981485,
+   "radio_share": 0.0007494379215588309,
+   "battery_days": 47.17541204773962
+  },
+  "1-min|1.0|LoRa": {
+   "reports_per_hour": 60.0,
+   "radio_mW": 1.0457923361778283,
+   "total_mW": 4.345792336177828,
+   "radio_share": 0.2406448019781852,
+   "battery_days": 22.1434616388121
+  },
+  "1-min|1.0|BLE": {
+   "reports_per_hour": 60.0,
+   "radio_mW": 0.001485,
+   "total_mW": 3.301485,
+   "radio_share": 0.0004497975910840122,
+   "battery_days": 28.921911327960306
+  },
+  "5-min|0.3|LoRa": {
+   "reports_per_hour": 12.0,
+   "radio_mW": 0.20915846723556564,
+   "total_mW": 1.1991584672355657,
+   "radio_share": 0.17442104021309307,
+   "battery_days": 75.36648093871506
+  },
+  "5-min|0.3|BLE": {
+   "reports_per_hour": 12.0,
+   "radio_mW": 0.00029699999999999996,
+   "total_mW": 0.990297,
+   "radio_share": 0.0002999100269919024,
+   "battery_days": 89.67275805229559
+  },
+  "5-min|0.6|LoRa": {
+   "reports_per_hour": 12.0,
+   "radio_mW": 0.20915846723556564,
+   "total_mW": 2.1891584672355653,
+   "radio_share": 0.09554286286989888,
+   "battery_days": 42.91425235481934
+  },
+  "5-min|0.6|BLE": {
+   "reports_per_hour": 12.0,
+   "radio_mW": 0.00029699999999999996,
+   "total_mW": 1.9802969999999998,
+   "radio_share": 0.00014997750337449384,
+   "battery_days": 47.202223735032234
+  },
+  "5-min|1.0|LoRa": {
+   "reports_per_hour": 12.0,
+   "radio_mW": 0.20915846723556564,
+   "total_mW": 3.5091584672355656,
+   "radio_share": 0.05960359704141144,
+   "battery_days": 27.262322874198862
+  },
+  "5-min|1.0|BLE": {
+   "reports_per_hour": 12.0,
+   "radio_mW": 0.00029699999999999996,
+   "total_mW": 3.3002969999999996,
+   "radio_share": 8.999190072893439e-05,
+   "battery_days": 28.931986471168546
+  },
+  "dc_fixed|0.3|LoRa": {
+   "reports_per_hour": 50.7125,
+   "radio_mW": 0.8839123974736351,
+   "total_mW": 1.8739123974736351,
+   "radio_share": 0.47169355337277513,
+   "battery_days": 49.73337874812988
+  },
+  "dc_fixed|0.3|BLE": {
+   "reports_per_hour": 50.7125,
+   "radio_mW": 0.001255134375,
+   "total_mW": 0.991255134375,
+   "radio_share": 0.0012662071867011104,
+   "battery_days": 89.59473929959327
+  },
+  "dc_fixed|0.6|LoRa": {
+   "reports_per_hour": 50.7125,
+   "radio_mW": 0.8839123974736351,
+   "total_mW": 2.8639123974736354,
+   "radio_share": 0.30863807086186273,
+   "battery_days": 33.17739512114912
+  },
+  "dc_fixed|0.6|BLE": {
+   "reports_per_hour": 50.7125,
+   "radio_mW": 0.001255134375,
+   "total_mW": 1.9812551343750002,
+   "radio_share": 0.0006335046674319106,
+   "battery_days": 47.180597453095814
+  },
+  "dc_fixed|1.0|LoRa": {
+   "reports_per_hour": 50.7125,
+   "radio_mW": 0.8839123974736351,
+   "total_mW": 4.183912397473636,
+   "radio_share": 0.21126455659238144,
+   "battery_days": 22.978267261511476
+  },
+  "dc_fixed|1.0|BLE": {
+   "reports_per_hour": 50.7125,
+   "radio_mW": 0.001255134375,
+   "total_mW": 3.3012551343750003,
+   "radio_share": 0.0003801991436319642,
+   "battery_days": 28.923860215675155
+  },
+  "adaptive|0.3|LoRa": {
+   "reports_per_hour": 15.218333333333334,
+   "radio_mW": 0.2652536061566597,
+   "total_mW": 1.2552536061566597,
+   "radio_share": 0.2113147533340408,
+   "battery_days": 72.26984512014899
+  },
+  "adaptive|0.3|BLE": {
+   "reports_per_hour": 15.218333333333334,
+   "radio_mW": 0.00037665375,
+   "total_mW": 0.99037665375,
+   "radio_share": 0.00038031363983977596,
+   "battery_days": 89.66626684637318
+  },
+  "adaptive|0.6|LoRa": {
+   "reports_per_hour": 15.218333333333334,
+   "radio_mW": 0.2652536061566597,
+   "total_mW": 2.2452536061566595,
+   "radio_share": 0.1181397083293013,
+   "battery_days": 41.892162444312106
+  },
+  "adaptive|0.6|BLE": {
+   "reports_per_hour": 15.218333333333334,
+   "radio_mW": 0.00037665375,
+   "total_mW": 1.98037665375,
+   "radio_share": 0.00019019298641335537,
+   "battery_days": 47.200425095479844
+  },
+  "adaptive|1.0|LoRa": {
+   "reports_per_hour": 15.218333333333334,
+   "radio_mW": 0.2652536061566597,
+   "total_mW": 3.5652536061566598,
+   "radio_share": 0.07439964598832645,
+   "battery_days": 26.846219945579712
+  },
+  "adaptive|1.0|BLE": {
+   "reports_per_hour": 15.218333333333334,
+   "radio_mW": 0.00037665375,
+   "total_mW": 3.3003766537500003,
+   "radio_share": 0.00011412447411783536,
+   "battery_days": 28.93131072726945
+  },
+  "sod_only|0.3|LoRa": {
+   "reports_per_hour": 9.502222222222223,
+   "radio_mW": 0.16562251961097754,
+   "total_mW": 1.1556225196109775,
+   "radio_share": 0.14331887515201056,
+   "battery_days": 77.95900052173099
+  },
+  "sod_only|0.3|BLE": {
+   "reports_per_hour": 9.502222222222223,
+   "radio_mW": 0.00023517999999999998,
+   "total_mW": 0.99023518,
+   "radio_share": 0.00023749913631628396,
+   "battery_days": 89.67779658406002
+  },
+  "sod_only|0.6|LoRa": {
+   "reports_per_hour": 9.502222222222223,
+   "radio_mW": 0.16562251961097754,
+   "total_mW": 2.1456225196109773,
+   "radio_share": 0.07719089359716758,
+   "battery_days": 43.7425437141333
+  },
+  "sod_only|0.6|BLE": {
+   "reports_per_hour": 9.502222222222223,
+   "radio_mW": 0.00023517999999999998,
+   "total_mW": 1.98023518,
+   "radio_share": 0.00011876367129282088,
+   "battery_days": 47.20361977003309
+  },
+  "sod_only|1.0|LoRa": {
+   "reports_per_hour": 9.502222222222223,
+   "radio_mW": 0.16562251961097754,
+   "total_mW": 3.465622519610977,
+   "radio_share": 0.047790121016863946,
+   "battery_days": 27.594262572605526
+  },
+  "sod_only|1.0|BLE": {
+   "reports_per_hour": 9.502222222222223,
+   "radio_mW": 0.00023517999999999998,
+   "total_mW": 3.30023518,
+   "radio_share": 7.126158809082206e-05,
+   "battery_days": 28.93251094391287
+  }
+ },
+ "implied_ratio": {
+  "LoRa|0.3": 1.0563558951291194,
+  "LoRa|0.6": 0.5281779475645597,
+  "LoRa|1.0": 0.31690676853873584,
+  "BLE|0.3": 0.0015,
+  "BLE|0.6": 0.00075,
+  "BLE|1.0": 0.00045
+ }
+}

@@ -1,118 +1,118 @@
 {
- "threshold": 0.0411484213590149,
+ "threshold": 0.11809465805976009,
  "break_min": 15,
  "scenarios": {
   "A_typical_30pct_unaccl": {
    "Ban only (MHRSD 12:00-15:00)": {
-    "strain_min_per_worker_day": 9.097916666666666,
-    "ct385_min_per_worker_day": 8.2375,
+    "strain_min_per_worker_day": 43.077083333333334,
+    "ct385_min_per_worker_day": 52.4125,
     "work_hours_per_worker_day": 7.010763888888889,
     "breaks_per_worker_day": 0.0,
-    "p95_peak_ct": 38.81826720951476,
+    "p95_peak_ct": 39.875679776237625,
     "strain_reduction_vs_ban_only": 0.0,
     "work_change_vs_ban_only": 0.0
    },
    "Ban + ISO 7243 work-rest": {
-    "strain_min_per_worker_day": 1.2604166666666667,
-    "ct385_min_per_worker_day": 1.4770833333333333,
-    "work_hours_per_worker_day": 6.279166666666667,
-    "breaks_per_worker_day": 3.50625,
-    "p95_peak_ct": 38.48724497418039,
-    "strain_reduction_vs_ban_only": 0.8614609571788413,
-    "work_change_vs_ban_only": -0.10435342479322474
+    "strain_min_per_worker_day": 2.5104166666666665,
+    "ct385_min_per_worker_day": 5.133333333333334,
+    "work_hours_per_worker_day": 4.6054861111111105,
+    "breaks_per_worker_day": 11.5375,
+    "p95_peak_ct": 38.95664146737137,
+    "strain_reduction_vs_ban_only": 0.941722687043575,
+    "work_change_vs_ban_only": -0.3430835520776584
    },
    "Ban + HeatGuard alerts": {
-    "strain_min_per_worker_day": 0.075,
-    "ct385_min_per_worker_day": 0.46875,
-    "work_hours_per_worker_day": 6.060590277777778,
-    "breaks_per_worker_day": 4.610416666666667,
-    "p95_peak_ct": 38.43986623044662,
-    "strain_reduction_vs_ban_only": 0.9917563544767575,
-    "work_change_vs_ban_only": -0.1355306819870239
+    "strain_min_per_worker_day": 2.6770833333333335,
+    "ct385_min_per_worker_day": 7.516666666666667,
+    "work_hours_per_worker_day": 5.388541666666667,
+    "breaks_per_worker_day": 7.80625,
+    "p95_peak_ct": 38.9891381766691,
+    "strain_reduction_vs_ban_only": 0.9378536538182521,
+    "work_change_vs_ban_only": -0.23139022336684667
    },
    "Stricter ban 11:00-16:00 (hypothetical)": {
-    "strain_min_per_worker_day": 3.9770833333333333,
-    "ct385_min_per_worker_day": 3.7666666666666666,
+    "strain_min_per_worker_day": 23.027083333333334,
+    "ct385_min_per_worker_day": 28.922916666666666,
     "work_hours_per_worker_day": 5.469895833333334,
     "breaks_per_worker_day": 0.0,
-    "p95_peak_ct": 38.6903569482772,
-    "strain_reduction_vs_ban_only": 0.5628577971147241,
+    "p95_peak_ct": 39.75923738069966,
+    "strain_reduction_vs_ban_only": 0.4654446970063355,
     "work_change_vs_ban_only": -0.2197860432866129
    }
   },
   "B_hottest_30pct_unaccl": {
    "Ban only (MHRSD 12:00-15:00)": {
-    "strain_min_per_worker_day": 17.234375,
-    "ct385_min_per_worker_day": 16.590625,
+    "strain_min_per_worker_day": 68.5875,
+    "ct385_min_per_worker_day": 83.975,
     "work_hours_per_worker_day": 7.008333333333333,
     "breaks_per_worker_day": 0.0,
-    "p95_peak_ct": 39.07564826509458,
+    "p95_peak_ct": 40.50868609530335,
     "strain_reduction_vs_ban_only": 0.0,
     "work_change_vs_ban_only": 0.0
    },
    "Ban + ISO 7243 work-rest": {
-    "strain_min_per_worker_day": 0.803125,
-    "ct385_min_per_worker_day": 1.190625,
-    "work_hours_per_worker_day": 5.7025,
-    "breaks_per_worker_day": 6.284375,
-    "p95_peak_ct": 38.53779334198956,
-    "strain_reduction_vs_ban_only": 0.9533998186763373,
-    "work_change_vs_ban_only": -0.18632580261593346
+    "strain_min_per_worker_day": 5.515625,
+    "ct385_min_per_worker_day": 11.3625,
+    "work_hours_per_worker_day": 4.26359375,
+    "breaks_per_worker_day": 13.16875,
+    "p95_peak_ct": 39.15464491383938,
+    "strain_reduction_vs_ban_only": 0.919582649899763,
+    "work_change_vs_ban_only": -0.3916394173602854
    },
    "Ban + HeatGuard alerts": {
-    "strain_min_per_worker_day": 0.2625,
-    "ct385_min_per_worker_day": 0.95625,
-    "work_hours_per_worker_day": 5.661822916666667,
-    "breaks_per_worker_day": 6.53125,
-    "p95_peak_ct": 38.49242923471135,
-    "strain_reduction_vs_ban_only": 0.984768812330009,
-    "work_change_vs_ban_only": -0.19212990487514858
+    "strain_min_per_worker_day": 6.6,
+    "ct385_min_per_worker_day": 15.925,
+    "work_hours_per_worker_day": 5.037864583333333,
+    "breaks_per_worker_day": 9.48125,
+    "p95_peak_ct": 39.169936219621455,
+    "strain_reduction_vs_ban_only": 0.9037725533078185,
+    "work_change_vs_ban_only": -0.2811608204518431
    },
    "Stricter ban 11:00-16:00 (hypothetical)": {
-    "strain_min_per_worker_day": 7.984375,
-    "ct385_min_per_worker_day": 7.415625,
+    "strain_min_per_worker_day": 37.978125,
+    "ct385_min_per_worker_day": 47.73125,
     "work_hours_per_worker_day": 5.46984375,
     "breaks_per_worker_day": 0.0,
-    "p95_peak_ct": 38.917807887646056,
-    "strain_reduction_vs_ban_only": 0.5367180417044424,
+    "p95_peak_ct": 40.00875341967106,
+    "strain_reduction_vs_ban_only": 0.4462821213778021,
     "work_change_vs_ban_only": -0.2195228894173603
    }
   },
   "C_hottest_70pct_unaccl": {
    "Ban only (MHRSD 12:00-15:00)": {
-    "strain_min_per_worker_day": 23.29375,
-    "ct385_min_per_worker_day": 23.771875,
+    "strain_min_per_worker_day": 84.384375,
+    "ct385_min_per_worker_day": 103.23125,
     "work_hours_per_worker_day": 7.008333333333333,
     "breaks_per_worker_day": 0.0,
-    "p95_peak_ct": 39.165185835233764,
+    "p95_peak_ct": 40.75870853541491,
     "strain_reduction_vs_ban_only": 0.0,
     "work_change_vs_ban_only": 0.0
    },
    "Ban + ISO 7243 work-rest": {
-    "strain_min_per_worker_day": 1.328125,
-    "ct385_min_per_worker_day": 1.559375,
-    "work_hours_per_worker_day": 5.7025,
-    "breaks_per_worker_day": 6.284375,
-    "p95_peak_ct": 38.60274759995352,
-    "strain_reduction_vs_ban_only": 0.9429836329487523,
-    "work_change_vs_ban_only": -0.18632580261593346
+    "strain_min_per_worker_day": 7.65,
+    "ct385_min_per_worker_day": 15.88125,
+    "work_hours_per_worker_day": 3.7380208333333336,
+    "breaks_per_worker_day": 15.740625,
+    "p95_peak_ct": 39.34847559575345,
+    "strain_reduction_vs_ban_only": 0.9093434062881902,
+    "work_change_vs_ban_only": -0.4666319857312723
    },
    "Ban + HeatGuard alerts": {
-    "strain_min_per_worker_day": 0.421875,
-    "ct385_min_per_worker_day": 1.79375,
-    "work_hours_per_worker_day": 5.639583333333333,
-    "breaks_per_worker_day": 6.628125,
-    "p95_peak_ct": 38.62977915082065,
-    "strain_reduction_vs_ban_only": 0.9818889187013684,
-    "work_change_vs_ban_only": -0.19530321046373367
+    "strain_min_per_worker_day": 9.73125,
+    "ct385_min_per_worker_day": 24.084375,
+    "work_hours_per_worker_day": 4.778697916666667,
+    "breaks_per_worker_day": 10.7625,
+    "p95_peak_ct": 39.426724822217956,
+    "strain_reduction_vs_ban_only": 0.8846794800577713,
+    "work_change_vs_ban_only": -0.31814060642092745
    },
    "Stricter ban 11:00-16:00 (hypothetical)": {
-    "strain_min_per_worker_day": 11.39375,
-    "ct385_min_per_worker_day": 10.840625,
+    "strain_min_per_worker_day": 47.58125,
+    "ct385_min_per_worker_day": 59.30625,
     "work_hours_per_worker_day": 5.46984375,
     "breaks_per_worker_day": 0.0,
-    "p95_peak_ct": 38.997826223643806,
-    "strain_reduction_vs_ban_only": 0.510866648779179,
+    "p95_peak_ct": 40.413452346341444,
+    "strain_reduction_vs_ban_only": 0.43613672554901306,
     "work_change_vs_ban_only": -0.2195228894173603
    }
   }

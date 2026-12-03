@@ -1,0 +1,1225 @@
+{
+ "cohort": {
+  "age": {
+   "mean": 25.325,
+   "sd": 5.841441251731965,
+   "n": 40
+  },
+  "mass": {
+   "mean": 69.8943,
+   "sd": 10.827379708109888,
+   "n": 40
+  },
+  "height": {
+   "mean": 174.17625,
+   "sd": 8.88302896120693,
+   "n": 40
+  },
+  "fat": {
+   "mean": 16.879142030939683,
+   "sd": 6.099195230440354,
+   "n": 38
+  },
+  "vo2": {
+   "mean": 50.143286946109946,
+   "sd": 10.214191793082389,
+   "n": 40
+  },
+  "sex_counts": {
+   "1": 21,
+   "2": 19
+  },
+  "accl_counts": {
+   "1": 35,
+   "3": 5
+  },
+  "conditions": {
+   "1": {
+    "trials": 18.0,
+    "participants": 18.0,
+    "ta": 38.28863020102852,
+    "rh": 35.63936418887331,
+    "solar": 0.0,
+    "clo": 1.0,
+    "minutes": 2139.0
+   },
+   "2": {
+    "trials": 18.0,
+    "participants": 18.0,
+    "ta": 32.04723722275796,
+    "rh": 81.36005303760848,
+    "solar": 0.0,
+    "clo": 1.0,
+    "minutes": 2074.0
+   },
+   "3": {
+    "trials": 17.0,
+    "participants": 17.0,
+    "ta": 38.350207202762704,
+    "rh": 35.56457819437592,
+    "solar": 0.0,
+    "clo": 1.0,
+    "minutes": 2027.0
+   },
+   "6": {
+    "trials": 16.0,
+    "participants": 16.0,
+    "ta": 24.967204889618685,
+    "rh": 48.53499361430396,
+    "solar": 0.0,
+    "clo": 2.0,
+    "minutes": 1827.0
+   },
+   "7": {
+    "trials": 20.0,
+    "participants": 20.0,
+    "ta": 36.00019216555802,
+    "rh": 30.65051293422025,
+    "solar": 0.0,
+    "clo": 1.0,
+    "minutes": 2255.0
+   },
+   "8": {
+    "trials": 19.0,
+    "participants": 19.0,
+    "ta": 37.053179602549676,
+    "rh": 27.93108736407949,
+    "solar": 0.0,
+    "clo": 2.0,
+    "minutes": 1778.0
+   },
+   "9": {
+    "trials": 14.0,
+    "participants": 14.0,
+    "ta": 29.340570286195288,
+    "rh": 36.639623316498316,
+    "solar": 533.4914048606994,
+    "clo": 1.0,
+    "minutes": 1584.0
+   },
+   "10": {
+    "trials": 19.0,
+    "participants": 19.0,
+    "ta": 37.71174896093101,
+    "rh": 27.1511255195345,
+    "solar": 540.9010077059869,
+    "clo": 1.0,
+    "minutes": 2005.0
+   },
+   "11": {
+    "trials": 13.0,
+    "participants": 13.0,
+    "ta": 38.20474333983106,
+    "rh": 36.160905349794234,
+    "solar": 0.0,
+    "clo": 1.0,
+    "minutes": 1539.0
+   }
+  },
+  "trial_minutes_median": 116.0
+ },
+ "radiant_wbgt": {
+  "trials_with_radiant": 33,
+  "mean_shift_radiant_trials": 8.609139170257642,
+  "mean_shift_other": -0.8678330457399284
+ },
+ "holm_fused_vs_phys": {
+  "psi7_H20": 0,
+  "tre38.5_H10": 0,
+  "psi7_H10": 0.084,
+  "tre38.5_H20": 0.084
+ },
+ "R2": {
+  "psi7_H10": {
+   "prevalence": 0.09038755736868945,
+   "n": 15688,
+   "positive_trials": 79,
+   "trials": 154,
+   "ISO 7243 rule": {
+    "AUROC": 0.6456204292987449,
+    "AUROC_ci": [
+     0.5641312817030415,
+     0.7373002830200808
+    ],
+    "AUPRC": 0.13258843814185559,
+    "AUPRC_ci": [
+     0.08778895445042169,
+     0.19702462996227446
+    ],
+    "precision": 0.12179792400723741,
+    "recall": 0.9019746121297603,
+    "false_alarm_episodes_per_trial_hour": 1.2391636919938809,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9367088607594937,
+     "warned_10min": 0.9367088607594937,
+     "median_lead": 60.0,
+     "lead_iqr": [
+      38.0,
+      60.0
+     ]
+    }
+   },
+   "Reactive PSI": {
+    "AUROC": 0.9232069310091594,
+    "AUROC_ci": [
+     0.9069369147263687,
+     0.9363095513260619
+    ],
+    "AUPRC": 0.5240227678196381,
+    "AUPRC_ci": [
+     0.38423456727455296,
+     0.6515036654630739
+    ],
+    "precision": 0.3003081298885992,
+    "recall": 0.8935119887165022,
+    "false_alarm_episodes_per_trial_hour": 0.8949515553289139,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9493670886075949,
+     "warned_10min": 0.8607594936708861,
+     "median_lead": 20.0,
+     "lead_iqr": [
+      13.0,
+      53.0
+     ]
+    }
+   },
+   "Environment-only ML": {
+    "AUROC": 0.826003441585462,
+    "AUROC_ci": [
+     0.7912942473369371,
+     0.8703643384722978
+    ],
+    "AUPRC": 0.33512424159437637,
+    "AUPRC_ci": [
+     0.2490255920544411,
+     0.42707140313075953
+    ],
+    "precision": 0.17130901006930824,
+    "recall": 0.923836389280677,
+    "false_alarm_episodes_per_trial_hour": 1.4150943396226416,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9873417721518988,
+     "warned_10min": 0.9493670886075949,
+     "median_lead": 33.5,
+     "lead_iqr": [
+      20.0,
+      60.0
+     ]
+    }
+   },
+   "Physiology-only ML": {
+    "AUROC": 0.9388264114503386,
+    "AUROC_ci": [
+     0.9235126441936694,
+     0.9537673729807533
+    ],
+    "AUPRC": 0.5845942211461134,
+    "AUPRC_ci": [
+     0.4691342026813529,
+     0.6969702711877558
+    ],
+    "precision": 0.3502688172043011,
+    "recall": 0.9188998589562765,
+    "false_alarm_episodes_per_trial_hour": 1.147373788883223,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9873417721518988,
+     "warned_10min": 0.8607594936708861,
+     "median_lead": 21.0,
+     "lead_iqr": [
+      13.0,
+      51.5
+     ]
+    }
+   },
+   "Physiology + elapsed time": {
+    "AUROC": 0.9473575799387788,
+    "AUROC_ci": [
+     0.9335747064012719,
+     0.962473025635079
+    ],
+    "AUPRC": 0.6729005668783833,
+    "AUPRC_ci": [
+     0.5702542388612788,
+     0.7609346546730045
+    ],
+    "precision": 0.3743455497382199,
+    "recall": 0.9076163610719323,
+    "false_alarm_episodes_per_trial_hour": 1.0058643549209587,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9873417721518988,
+     "warned_10min": 0.8481012658227848,
+     "median_lead": 16.5,
+     "lead_iqr": [
+      11.25,
+      48.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.008707407730242209,
+     "ci": [
+      0.004141040392363441,
+      0.013634571157921466
+     ],
+     "p_two_sided": 0.0
+    }
+   },
+   "Physiology + clothing, radiant": {
+    "AUROC": 0.9401073938737408,
+    "AUROC_ci": [
+     0.9251699692785181,
+     0.9543841783680818
+    ],
+    "AUPRC": 0.599071126755775,
+    "AUPRC_ci": [
+     0.48503080711624047,
+     0.6994963083409365
+    ],
+    "precision": 0.34971796937953264,
+    "recall": 0.918194640338505,
+    "false_alarm_episodes_per_trial_hour": 1.1320754716981134,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9873417721518988,
+     "warned_10min": 0.8481012658227848,
+     "median_lead": 20.0,
+     "lead_iqr": [
+      13.0,
+      50.75
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.0011798194441924414,
+     "ci": [
+      -0.0015055955132508292,
+      0.0038264792789794912
+     ],
+     "p_two_sided": 0.368
+    }
+   },
+   "Physiology + elapsed, clothing, radiant": {
+    "AUROC": 0.9459274242569506,
+    "AUROC_ci": [
+     0.930979436919073,
+     0.9617529463541964
+    ],
+    "AUPRC": 0.6519816040463093,
+    "AUPRC_ci": [
+     0.5431639543114876,
+     0.7502192735997819
+    ],
+    "precision": 0.36965873243475766,
+    "recall": 0.9090267983074753,
+    "false_alarm_episodes_per_trial_hour": 1.017338092809791,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9873417721518988,
+     "warned_10min": 0.8481012658227848,
+     "median_lead": 16.5,
+     "lead_iqr": [
+      12.0,
+      48.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.0072363983764095864,
+     "ci": [
+      0.002435925424657312,
+      0.012461228515497188
+     ],
+     "p_two_sided": 0.0
+    }
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9457905812049109,
+    "AUROC_ci": [
+     0.9334236384573111,
+     0.9589912175481273
+    ],
+    "AUPRC": 0.6684140312586928,
+    "AUPRC_ci": [
+     0.5597399090133776,
+     0.7429811592850535
+    ],
+    "precision": 0.36883852691218133,
+    "recall": 0.918194640338505,
+    "false_alarm_episodes_per_trial_hour": 1.0096889342172362,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9746835443037974,
+     "warned_10min": 0.8354430379746836,
+     "median_lead": 20.0,
+     "lead_iqr": [
+      13.0,
+      49.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.0071356641197035985,
+     "ci": [
+      0.0001901128896706239,
+      0.014126184352050177
+     ],
+     "p_two_sided": 0.042
+    }
+   },
+   "HeatGuard (fused), radiant WBGT": {
+    "AUROC": 0.9424914726368258,
+    "AUPRC": 0.6318157666959949
+   },
+   "fused_vs_phys_elapsed_context": {
+    "mean": -0.0001007342567059879,
+    "ci": [
+     -0.007833296722204485,
+     0.008350100199846095
+    ],
+    "p_two_sided": 0.962
+   },
+   "censoring": {
+    "trials_ending_in_high_strain": 67,
+    "rows_added": 670,
+    "AUROC_fused": 0.9602459544579497,
+    "AUROC_phys": 0.9509982124973486
+   }
+  },
+  "psi7_H20": {
+   "prevalence": 0.10022618037885213,
+   "n": 14148,
+   "positive_trials": 79,
+   "trials": 154,
+   "ISO 7243 rule": {
+    "AUROC": 0.5907923543886979,
+    "AUROC_ci": [
+     0.5209016808956429,
+     0.6801595190296728
+    ],
+    "AUPRC": 0.13678796675594201,
+    "AUPRC_ci": [
+     0.0921741546688174,
+     0.20607456414176303
+    ],
+    "precision": 0.09765839141671236,
+    "recall": 0.8794076163610719,
+    "false_alarm_episodes_per_trial_hour": 1.1365564037319762,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 1.0,
+     "warned_10min": 1.0,
+     "median_lead": 60.0,
+     "lead_iqr": [
+      48.0,
+      60.0
+     ]
+    }
+   },
+   "Reactive PSI": {
+    "AUROC": 0.8407955397830829,
+    "AUROC_ci": [
+     0.816748784433079,
+     0.8600420738971746
+    ],
+    "AUPRC": 0.3161901750642313,
+    "AUPRC_ci": [
+     0.21577068545268777,
+     0.4030540923190203
+    ],
+    "precision": 0.19903441831490423,
+    "recall": 0.9012693935119888,
+    "false_alarm_episodes_per_trial_hour": 1.2086513994910941,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9746835443037974,
+     "warned_10min": 0.9620253164556962,
+     "median_lead": 41.0,
+     "lead_iqr": [
+      26.0,
+      60.0
+     ]
+    }
+   },
+   "Environment-only ML": {
+    "AUROC": 0.7990398667341786,
+    "AUROC_ci": [
+     0.7546791806296105,
+     0.8516195537224168
+    ],
+    "AUPRC": 0.310302091315454,
+    "AUPRC_ci": [
+     0.23596846485112516,
+     0.3977825397079536
+    ],
+    "precision": 0.15576541914422293,
+    "recall": 0.9421720733427362,
+    "false_alarm_episodes_per_trial_hour": 1.4376590330788803,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 1.0,
+     "warned_10min": 1.0,
+     "median_lead": 35.0,
+     "lead_iqr": [
+      28.0,
+      60.0
+     ]
+    }
+   },
+   "Physiology-only ML": {
+    "AUROC": 0.8792804775764854,
+    "AUROC_ci": [
+     0.8593074904225273,
+     0.9009563871853098
+    ],
+    "AUPRC": 0.4137947290680591,
+    "AUPRC_ci": [
+     0.3302153162011701,
+     0.5049565215195938
+    ],
+    "precision": 0.24430757745427398,
+    "recall": 0.9231311706629055,
+    "false_alarm_episodes_per_trial_hour": 1.4376590330788803,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9746835443037974,
+     "warned_10min": 0.9493670886075949,
+     "median_lead": 37.0,
+     "lead_iqr": [
+      24.0,
+      60.0
+     ]
+    }
+   },
+   "Physiology + elapsed time": {
+    "AUROC": 0.9029999490336897,
+    "AUROC_ci": [
+     0.8862151158400378,
+     0.9206453199767878
+    ],
+    "AUPRC": 0.506807010720876,
+    "AUPRC_ci": [
+     0.4318764049772859,
+     0.5922076368952958
+    ],
+    "precision": 0.2611287758346582,
+    "recall": 0.926657263751763,
+    "false_alarm_episodes_per_trial_hour": 1.5097540288379983,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9746835443037974,
+     "warned_10min": 0.9620253164556962,
+     "median_lead": 36.0,
+     "lead_iqr": [
+      23.0,
+      60.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.023866477685399512,
+     "ci": [
+      0.012283675573209144,
+      0.034293871115545056
+     ],
+     "p_two_sided": 0.0
+    }
+   },
+   "Physiology + clothing, radiant": {
+    "AUROC": 0.8819981175704139,
+    "AUROC_ci": [
+     0.8623491727047586,
+     0.90317010371017
+    ],
+    "AUPRC": 0.43306465130854893,
+    "AUPRC_ci": [
+     0.34396434348680915,
+     0.5255099066844473
+    ],
+    "precision": 0.24714472945141358,
+    "recall": 0.9308885754583921,
+    "false_alarm_episodes_per_trial_hour": 1.378286683630195,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 1.0,
+     "warned_10min": 0.9746835443037974,
+     "median_lead": 34.0,
+     "lead_iqr": [
+      22.5,
+      60.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.002650089369064475,
+     "ci": [
+      -0.0011620601058711711,
+      0.005967807967427408
+     ],
+     "p_two_sided": 0.168
+    }
+   },
+   "Physiology + elapsed, clothing, radiant": {
+    "AUROC": 0.9086198710995539,
+    "AUROC_ci": [
+     0.8933434235371713,
+     0.9267029062080202
+    ],
+    "AUPRC": 0.5277782777612132,
+    "AUPRC_ci": [
+     0.4526663942803704,
+     0.6131914865051358
+    ],
+    "precision": 0.26762295081967213,
+    "recall": 0.921015514809591,
+    "false_alarm_episodes_per_trial_hour": 1.4334181509754027,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 0.9746835443037974,
+     "warned_10min": 0.9493670886075949,
+     "median_lead": 35.0,
+     "lead_iqr": [
+      22.0,
+      59.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.02962490998842043,
+     "ci": [
+      0.01854828487752546,
+      0.039722243709576166
+     ],
+     "p_two_sided": 0.0
+    }
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9091667617668469,
+    "AUROC_ci": [
+     0.890964731989488,
+     0.9279321104483492
+    ],
+    "AUPRC": 0.5361496531940807,
+    "AUPRC_ci": [
+     0.43596150926947735,
+     0.6276386161630803
+    ],
+    "precision": 0.2712039718659495,
+    "recall": 0.9245416078984485,
+    "false_alarm_episodes_per_trial_hour": 1.4334181509754027,
+    "events": {
+     "events": 79,
+     "onset_in_first_5min": 0,
+     "warned": 1.0,
+     "warned_10min": 0.9873417721518988,
+     "median_lead": 33.0,
+     "lead_iqr": [
+      22.0,
+      57.5
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.030247878921247435,
+     "ci": [
+      0.01827104182646671,
+      0.04140879070492411
+     ],
+     "p_two_sided": 0.0
+    }
+   },
+   "HeatGuard (fused), radiant WBGT": {
+    "AUROC": 0.8971143650761115,
+    "AUPRC": 0.4970386600800667
+   },
+   "fused_vs_phys_elapsed_context": {
+    "mean": 0.0006229689328270057,
+    "ci": [
+     -0.01256775700058678,
+     0.014600988185233716
+    ],
+    "p_two_sided": 0.952
+   },
+   "censoring": {
+    "trials_ending_in_high_strain": 67,
+    "rows_added": 1340,
+    "AUROC_fused": 0.9447767317756471,
+    "AUROC_phys": 0.9272687837481424
+   }
+  },
+  "tre38.5_H10": {
+   "prevalence": 0.14941356450790413,
+   "n": 15688,
+   "positive_trials": 90,
+   "trials": 154,
+   "ISO 7243 rule": {
+    "AUROC": 0.6268926038776487,
+    "AUROC_ci": [
+     0.5569038296402855,
+     0.7008241514041949
+    ],
+    "AUPRC": 0.21047790587597628,
+    "AUPRC_ci": [
+     0.16545163756073453,
+     0.27152091677235013
+    ],
+    "precision": 0.15303952482217498,
+    "recall": 0.890358361774744,
+    "false_alarm_episodes_per_trial_hour": 1.120601733809281,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 1.0,
+     "warned_10min": 1.0,
+     "median_lead": 60.0,
+     "lead_iqr": [
+      50.0,
+      60.0
+     ]
+    }
+   },
+   "Reactive PSI": {
+    "AUROC": 0.8944158026820864,
+    "AUROC_ci": [
+     0.8666808165253941,
+     0.9185577660400025
+    ],
+    "AUPRC": 0.5818545923561104,
+    "AUPRC_ci": [
+     0.4518150259976972,
+     0.7082425597910905
+    ],
+    "precision": 0.37397358086397714,
+    "recall": 0.8937713310580204,
+    "false_alarm_episodes_per_trial_hour": 0.9982151963284039,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9555555555555556,
+     "warned_10min": 0.8444444444444444,
+     "median_lead": 22.0,
+     "lead_iqr": [
+      12.0,
+      39.75
+     ]
+    }
+   },
+   "Environment-only ML": {
+    "AUROC": 0.8603223969459245,
+    "AUROC_ci": [
+     0.8161070814894094,
+     0.9048378582326927
+    ],
+    "AUPRC": 0.5235000867099467,
+    "AUPRC_ci": [
+     0.4324996302443667,
+     0.616161502780601
+    ],
+    "precision": 0.28260018274376714,
+    "recall": 0.9236348122866894,
+    "false_alarm_episodes_per_trial_hour": 1.2353391126976034,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9666666666666667,
+     "warned_10min": 0.9222222222222223,
+     "median_lead": 26.0,
+     "lead_iqr": [
+      18.0,
+      54.5
+     ]
+    }
+   },
+   "Physiology-only ML": {
+    "AUROC": 0.9107262451557525,
+    "AUROC_ci": [
+     0.8904223572719104,
+     0.9306019596627032
+    ],
+    "AUPRC": 0.6285308371225709,
+    "AUPRC_ci": [
+     0.5332726066577311,
+     0.7177664463159161
+    ],
+    "precision": 0.39289698772777987,
+    "recall": 0.9014505119453925,
+    "false_alarm_episodes_per_trial_hour": 1.0861805201427843,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9444444444444444,
+     "warned_10min": 0.8777777777777778,
+     "median_lead": 22.0,
+     "lead_iqr": [
+      13.0,
+      44.0
+     ]
+    }
+   },
+   "Physiology + elapsed time": {
+    "AUROC": 0.9186429226925628,
+    "AUROC_ci": [
+     0.8999565649379854,
+     0.9358911044357413
+    ],
+    "AUPRC": 0.6621755522133039,
+    "AUPRC_ci": [
+     0.5763794347591034,
+     0.7448079804346516
+    ],
+    "precision": 0.3951055482906781,
+    "recall": 0.9023037542662116,
+    "false_alarm_episodes_per_trial_hour": 1.0479347271800104,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9555555555555556,
+     "warned_10min": 0.8777777777777778,
+     "median_lead": 19.5,
+     "lead_iqr": [
+      12.0,
+      35.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.007769099870517564,
+     "ci": [
+      0.004209030085410045,
+      0.011234215620735474
+     ],
+     "p_two_sided": 0.0
+    }
+   },
+   "Physiology + clothing, radiant": {
+    "AUROC": 0.9128211615860895,
+    "AUROC_ci": [
+     0.891203545865598,
+     0.9334066654637913
+    ],
+    "AUPRC": 0.6264622636454676,
+    "AUPRC_ci": [
+     0.5278622513491001,
+     0.7161899303697562
+    ],
+    "precision": 0.3909983330246342,
+    "recall": 0.9005972696245734,
+    "false_alarm_episodes_per_trial_hour": 1.0708822029576748,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9444444444444444,
+     "warned_10min": 0.8888888888888888,
+     "median_lead": 23.0,
+     "lead_iqr": [
+      13.0,
+      46.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.0022432452974704476,
+     "ci": [
+      -0.0011208497935831978,
+      0.006769467192003536
+     ],
+     "p_two_sided": 0.238
+    }
+   },
+   "Physiology + elapsed, clothing, radiant": {
+    "AUROC": 0.9205634052911253,
+    "AUROC_ci": [
+     0.9007062854827036,
+     0.9389575953550494
+    ],
+    "AUPRC": 0.6663014691880678,
+    "AUPRC_ci": [
+     0.5808542772691763,
+     0.7474861809858078
+    ],
+    "precision": 0.4064713766034846,
+    "recall": 0.9057167235494881,
+    "false_alarm_episodes_per_trial_hour": 1.0326364099949006,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9666666666666667,
+     "warned_10min": 0.8888888888888888,
+     "median_lead": 19.0,
+     "lead_iqr": [
+      12.0,
+      43.5
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.009808955315868725,
+     "ci": [
+      0.005577145839618644,
+      0.01410893687876492
+     ],
+     "p_two_sided": 0.0
+    }
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.9253129386422603,
+    "AUROC_ci": [
+     0.9055488453001573,
+     0.9441852951242832
+    ],
+    "AUPRC": 0.6672528411717887,
+    "AUPRC_ci": [
+     0.5871766697295222,
+     0.7500476521847699
+    ],
+    "precision": 0.42183475331880327,
+    "recall": 0.9082764505119454,
+    "false_alarm_episodes_per_trial_hour": 1.0096889342172362,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9555555555555556,
+     "warned_10min": 0.8555555555555555,
+     "median_lead": 19.0,
+     "lead_iqr": [
+      12.0,
+      37.75
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.014665126411035545,
+     "ci": [
+      0.005485578003058958,
+      0.02379590087127853
+     ],
+     "p_two_sided": 0.0
+    }
+   },
+   "HeatGuard (fused), radiant WBGT": {
+    "AUROC": 0.9209027935501428,
+    "AUPRC": 0.6595403186626457
+   },
+   "fused_vs_phys_elapsed_context": {
+    "mean": 0.00485617109516682,
+    "ci": [
+     -0.005600195421811035,
+     0.01427762510511939
+    ],
+    "p_two_sided": 0.326
+   },
+   "censoring": {
+    "trials_ending_in_high_strain": 81,
+    "rows_added": 810,
+    "AUROC_fused": 0.9356662616957796,
+    "AUROC_phys": 0.9223781247671489
+   }
+  },
+  "tre38.5_H20": {
+   "prevalence": 0.1656771275091886,
+   "n": 14148,
+   "positive_trials": 90,
+   "trials": 154,
+   "ISO 7243 rule": {
+    "AUROC": 0.6426012491571667,
+    "AUROC_ci": [
+     0.5727061527359667,
+     0.7150658628980042
+    ],
+    "AUPRC": 0.24614002082012593,
+    "AUPRC_ci": [
+     0.1924716200097047,
+     0.3156296826265397
+    ],
+    "precision": 0.17503380662609871,
+    "recall": 0.8835324232081911,
+    "false_alarm_episodes_per_trial_hour": 1.306191687871077,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 1.0,
+     "warned_10min": 1.0,
+     "median_lead": 60.0,
+     "lead_iqr": [
+      50.0,
+      60.0
+     ]
+    }
+   },
+   "Reactive PSI": {
+    "AUROC": 0.8290679289024486,
+    "AUROC_ci": [
+     0.7979088070769811,
+     0.8556375392055158
+    ],
+    "AUPRC": 0.4454256357311401,
+    "AUPRC_ci": [
+     0.3227393536383628,
+     0.5780386648910805
+    ],
+    "precision": 0.2919091160986423,
+    "recall": 0.8988907849829352,
+    "false_alarm_episodes_per_trial_hour": 1.1704834605597965,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9666666666666667,
+     "warned_10min": 0.9444444444444444,
+     "median_lead": 34.0,
+     "lead_iqr": [
+      25.5,
+      55.5
+     ]
+    }
+   },
+   "Environment-only ML": {
+    "AUROC": 0.8252599447112854,
+    "AUROC_ci": [
+     0.777508517853137,
+     0.8741417353840745
+    ],
+    "AUPRC": 0.48336248892019384,
+    "AUPRC_ci": [
+     0.39654897403635636,
+     0.5787132776277837
+    ],
+    "precision": 0.2824284568066328,
+    "recall": 0.9010238907849829,
+    "false_alarm_episodes_per_trial_hour": 1.1704834605597965,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9333333333333333,
+     "warned_10min": 0.9333333333333333,
+     "median_lead": 32.0,
+     "lead_iqr": [
+      27.0,
+      58.0
+     ]
+    }
+   },
+   "Physiology-only ML": {
+    "AUROC": 0.8653924040037333,
+    "AUROC_ci": [
+     0.8382653235547181,
+     0.8929688273544771
+    ],
+    "AUPRC": 0.5351986886001575,
+    "AUPRC_ci": [
+     0.43468624012629803,
+     0.6270441593289111
+    ],
+    "precision": 0.335026992696094,
+    "recall": 0.9001706484641638,
+    "false_alarm_episodes_per_trial_hour": 1.5055131467345206,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9666666666666667,
+     "warned_10min": 0.9444444444444444,
+     "median_lead": 34.0,
+     "lead_iqr": [
+      24.0,
+      60.0
+     ]
+    }
+   },
+   "Physiology + elapsed time": {
+    "AUROC": 0.8727674311825806,
+    "AUROC_ci": [
+     0.8453670135990222,
+     0.8992192818763738
+    ],
+    "AUPRC": 0.5604735132038147,
+    "AUPRC_ci": [
+     0.4614458273943203,
+     0.6558096221213076
+    ],
+    "precision": 0.34723349018335226,
+    "recall": 0.9129692832764505,
+    "false_alarm_episodes_per_trial_hour": 1.4546225614927903,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9555555555555556,
+     "warned_10min": 0.9333333333333333,
+     "median_lead": 32.5,
+     "lead_iqr": [
+      22.0,
+      56.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.007598426107463894,
+     "ci": [
+      0.000953382365918859,
+      0.014568738311411276
+     ],
+     "p_two_sided": 0.022
+    }
+   },
+   "Physiology + clothing, radiant": {
+    "AUROC": 0.8628708250110162,
+    "AUROC_ci": [
+     0.83236111312814,
+     0.8917955794732705
+    ],
+    "AUPRC": 0.5200161450476825,
+    "AUPRC_ci": [
+     0.4120237758347932,
+     0.6211784258574946
+    ],
+    "precision": 0.3357154200412895,
+    "recall": 0.9018771331058021,
+    "false_alarm_episodes_per_trial_hour": 1.3994910941475827,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9888888888888889,
+     "warned_10min": 0.9666666666666667,
+     "median_lead": 32.0,
+     "lead_iqr": [
+      22.0,
+      60.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": -0.002411858502363117,
+     "ci": [
+      -0.007231768766063987,
+      0.0026888892923734448
+     ],
+     "p_two_sided": 0.33
+    }
+   },
+   "Physiology + elapsed, clothing, radiant": {
+    "AUROC": 0.8733211098395524,
+    "AUROC_ci": [
+     0.8453291358344902,
+     0.9004070621567988
+    ],
+    "AUPRC": 0.5628126039923598,
+    "AUPRC_ci": [
+     0.4535724937367881,
+     0.6635717629051151
+    ],
+    "precision": 0.3457747616739376,
+    "recall": 0.9129692832764505,
+    "false_alarm_episodes_per_trial_hour": 1.378286683630195,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9555555555555556,
+     "warned_10min": 0.9333333333333333,
+     "median_lead": 31.5,
+     "lead_iqr": [
+      21.25,
+      57.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.00815473627575607,
+     "ci": [
+      0.0025622255547444405,
+      0.014697460480043719
+     ],
+     "p_two_sided": 0.012
+    }
+   },
+   "HeatGuard (fused)": {
+    "AUROC": 0.8808017261170217,
+    "AUROC_ci": [
+     0.8528750134585065,
+     0.9089431205966653
+    ],
+    "AUPRC": 0.602207006104603,
+    "AUPRC_ci": [
+     0.5131221468276687,
+     0.684703601954261
+    ],
+    "precision": 0.3409127047225314,
+    "recall": 0.9146757679180887,
+    "false_alarm_episodes_per_trial_hour": 1.2425784563189142,
+    "events": {
+     "events": 90,
+     "onset_in_first_5min": 0,
+     "warned": 0.9888888888888889,
+     "warned_10min": 0.9666666666666667,
+     "median_lead": 31.0,
+     "lead_iqr": [
+      24.0,
+      54.0
+     ]
+    },
+    "gain_vs_physiology": {
+     "mean": 0.01577911950650284,
+     "ci": [
+      -0.00040815939228265277,
+      0.02962625900342413
+     ],
+     "p_two_sided": 0.056
+    }
+   },
+   "HeatGuard (fused), radiant WBGT": {
+    "AUROC": 0.8782609918197453,
+    "AUPRC": 0.5993450244732882
+   },
+   "fused_vs_phys_elapsed_context": {
+    "mean": 0.007624383230746769,
+    "ci": [
+     -0.008670664142072331,
+     0.02091835604644293
+    ],
+    "p_two_sided": 0.338
+   },
+   "censoring": {
+    "trials_ending_in_high_strain": 81,
+    "rows_added": 1620,
+    "AUROC_fused": 0.9224441739464055,
+    "AUROC_phys": 0.9073325466302791
+   }
+  }
+ },
+ "kalman_bands": {
+  "-1-37.5": {
+   "n": 4742,
+   "bias": 0.07624842900865783,
+   "rmse": 0.2478492698197524
+  },
+  "37.5-38.0": {
+   "n": 5252,
+   "bias": 0.02325173223936144,
+   "rmse": 0.28340546394300586
+  },
+  "38.0-38.5": {
+   "n": 4890,
+   "bias": -0.05092461960672205,
+   "rmse": 0.3599497589233538
+  },
+  "38.5-45": {
+   "n": 2344,
+   "bias": -0.22266493306898566,
+   "rmse": 0.4394298900049162
+  }
+ },
+ "bland_altman": {
+  "bias": -0.016674010036591108,
+  "loa": [
+   -0.649270544869549,
+   0.6159225247963669
+  ],
+  "trial_mean_bias": -0.020480121919250797,
+  "trial_mean_loa": [
+   -0.5063407527375842,
+   0.46538050889908256
+  ],
+  "slope_err_vs_mean": -0.024428639419639183
+ }
+}
